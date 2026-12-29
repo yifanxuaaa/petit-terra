@@ -70,3 +70,7 @@ Tools: `terra_new`, `terra_build`, `terra_look` (returns pictures), `terra_check
 The rules were written from PetitMaker's published description of the game's rules; no PetitMaker code is used. Hexia and Taffeh are read at run time from a PetitMaker checkout in `../PetitMaker` (or `PETITMAKER_DIR`), whose licence is FSL-1.1-ALv2. Imported maps lose trimmed corners, roads and objects, and exported files carry the terrain only.
 
 Tests: `python3 tests/test_terra.py`
+
+## License
+
+MIT, see [LICENSE](LICENSE). Three.js in `web/vendor` has its own MIT license, [THREE-LICENSE](web/vendor/THREE-LICENSE). PetitMaker and the game's planets are not part of this repository and keep their own terms.
