@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MapControls } from '../vendor/MapControls.js';
 import { Terrain } from './terrain.js';
 import { Planet } from './scene.js';
+import { Lens } from './lens.js';
 import { Sky } from './sky.js';
 import { Walker } from './walk.js';
 import { Studio } from './studio.js';
@@ -24,12 +25,13 @@ function distance() {
   return camera === ortho ? 160/ortho.zoom/fieldOfView : orbit.position.distanceTo(controls.target);
 }
 const controls = renderer && new MapControls(camera, canvas);
-let planet, sky, terrain, flat = !renderer, redrawShadows = true;
+let lens, planet, sky, terrain, flat = !renderer, redrawShadows = true;
 
 if (renderer) {
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
+  lens = new Lens(renderer);
   sky = new Sky(scene); planet = new Planet(scene);
   Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 6, maxDistance: 330, maxPolarAngle: 1.5, zoomToCursor: true, screenSpacePanning: false });
   controls.listenToKeyEvents(window); controls.keyPanSpeed = 30;
@@ -189,12 +191,15 @@ function frame(now) {
   if (camera.position.y < floor) camera.position.y = floor;
   shared.uFocus.value.set(t.x, t.z);
   shared.uBend.value = camera===orbit && $('curve').checked ? .00085 * Math.min(1, 90 / far) : 0;
-  if (sky.follow(t, far)) redrawShadows = true;
+  if (sky.follow(t, far, camera===ortho)) redrawShadows = true;
+  if (planet.things.detail(far,calm.matches)) redrawShadows = true;
   if (redrawShadows) { renderer.shadowMap.needsUpdate = true; redrawShadows = false; }
   for (const c of planet.chunks.values()) for (const o of c.group.children) if (o.userData.grass) o.visible = far < 170;
   planet.mist.material.uniforms.uPx.value = renderer.domElement.height *
     (camera===ortho ? ortho.zoom*260/160 : .5/Math.tan(camera.fov*Math.PI/360));
-  renderer.render(scene, camera);
+  const focus = camera===orbit && studio.tool==='Pan' && !$('grid').checked && !studio.pending;
+  if ($('effects').checked) lens.render(renderer,scene,camera,far,focus && $('miniature').checked);
+  else renderer.render(scene,camera);
   if (studio.rect || studio.cursor || studio.drag) studio.overlay();
 }
 
@@ -229,6 +234,14 @@ $('cameraMode').onchange=e=>mode(e.target.value);
 $('exitWalk').onclick=()=>mode('orbit');
 $('home').onclick = () => { if (terrain) home(); };
 $('grid').onchange = (e) => { shared.uGrid.value = e.target.checked ? 1 : 0; plan.grid = e.target.checked; plan.draw(); };
+const seasons = ['spring','summer','autumn','winter'];
+$('season').onchange = () => {
+  shared.uSeason.value = Math.max(0,seasons.indexOf($('season').value));
+  planet?.things.season(shared.uSeason.value);
+  redrawShadows = true;
+};
+if (seasons.includes(query.get('season'))) $('season').value = query.get('season');
+$('season').onchange();
 $('time').oninput = (e) => {
   const h = +e.target.value;
   $('clock').textContent = `${h | 0}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
@@ -252,6 +265,12 @@ sheet.addEventListener('wheel', (e) => { e.preventDefault(); plan.zoom(Math.exp(
 addEventListener('resize', resize);
 
 window.terra = { get camera() {return camera;}, controls, get terrain() { return terrain; }, pick, plan, setView };
+$('effects').onchange = () => { $('miniature').disabled = !$('effects').checked; };
+$('effects').checked = query.get('effects') !== 'off';
+$('effects').onchange();
+$('miniature').checked = query.get('focusBlur') !== 'off';
+const hour = Number(query.get('hour'));
+if (query.has('hour') && Number.isFinite(hour)) $('time').value = hour;
 $('time').oninput({ target: $('time') });
 resize();
 if (query.get('view') === '2d' || !renderer) setView(true);

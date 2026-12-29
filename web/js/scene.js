@@ -9,11 +9,11 @@ import { Things } from './things.js';
 
 // Bake footprint shadows and warm pools of light in map coordinates once per edit.
 function contactMap(t) {
-  const w=t.W*4,h=t.H*4, pixels=new Uint8Array(w*h*2);
+  const w=t.W*4,h=t.H*4, pixels=new Uint8Array(w*h*4);
   function spot(x,y,a,b,channel) {
     for(let v=Math.max(0,Math.floor((y-b)*4));v<Math.min(h,(y+b)*4);v++)
       for(let u=Math.max(0,Math.floor((x-a)*4));u<Math.min(w,(x+a)*4);u++) {
-        const d=((u+.5-4*x)/(4*a))**2+((v+.5-4*y)/(4*b))**2, k=2*(v*w+u)+channel;
+        const d=((u+.5-4*x)/(4*a))**2+((v+.5-4*y)/(4*b))**2, k=4*(v*w+u)+channel;
         if(d<1) pixels[k]=Math.max(pixels[k],255*(1-d)**2);
       }
   }
@@ -27,7 +27,13 @@ function contactMap(t) {
       spot(x-Math.sin(angle)*a/2,y+Math.cos(angle)*b/2,2.3,2.3,1);
     }
   }
-  const tex=new THREE.DataTexture(pixels,w,h,THREE.RGFormat);
+  // B and A hold filtered distance hints on the two different tile grids.
+  for(let y=0;y<t.H;y++) for(let x=0;x<t.W;x++) {
+    if(t.road[t.at(x,y)]) spot(x+1,y+1,1.16,1.16,2);
+    if(t.isBeach(x,y) && [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!t.isBeach(x+a,y+b)))
+      spot(x+.5,y+.5,1.96,1.96,3);
+  }
+  const tex=new THREE.DataTexture(pixels,w,h,THREE.RGBAFormat);
   tex.magFilter=tex.minFilter=THREE.LinearFilter;
   tex.needsUpdate=true;
   return tex;
@@ -52,6 +58,7 @@ export class Planet {
     this.sea.position.y = SEA_LEVEL; this.sea.receiveShadow = true; this.sea.frustumCulled = false; this.sea.renderOrder = 1;
     this.root.add(this.sea);
     this.tuft = this.#tuft();
+    this.blooms = this.#wildflowers();
     this.things = new Things(this.root);
   }
 
@@ -74,6 +81,7 @@ export class Planet {
     }
     let built = 0;
     for (let cy = 0; cy * CHUNK < t.H; cy++) for (let cx = 0; cx * CHUNK < t.W; cx++) if (!same || this.#changed(old, cx, cy)) { this.#chunk(cx, cy); built++; }
+    this.fixed.traverse(o=>o.geometry?.dispose());
     this.fixed.clear();
     for (const m of t.landmarks) this.fixed.add(landmark(m, t));
     this.things.show(t);
@@ -108,8 +116,7 @@ export class Planet {
     if (solid.i.length) this.#add(solid, this.ground, group, true);
     if (wet.i.length) this.#add(wet, this.pool, group).renderOrder = 2;
     if (falls.i.length) this.#add(falls, this.fall, group).renderOrder = 3;
-    const grass = this.#grass(box);
-    if (grass) group.add(grass);
+    this.#grass(box,group);
     this.root.add(group);
     this.chunks.set(key, { group, splashes });
   }
@@ -128,34 +135,71 @@ export class Planet {
 
   #tuft() {
     const m = new Mesh();
-    for (let i = 0; i < 6; i++) {
-      const a = i * 2.4, lean = .09 + .04 * (i % 3), x = Math.cos(a) * .06, z = Math.sin(a) * .06, h = .13 + .045 * (i % 2), w = .034, sx = -Math.sin(a) * w, sz = Math.cos(a) * w;
-      const low = [.86, .86, .86], high = [1.3, 1.28, 1.05];
-      m.i.push(m.v(x - sx, -.02, z - sz, 0, 1, 0, low), m.v(x + sx, -.02, z + sz, 0, 1, 0, low), m.v(x + Math.cos(a) * lean, h, z + Math.sin(a) * lean, 0, 1, 0, high));
+    for (let i=0;i<7;i++) {
+      const a=i*2.4, dx=Math.cos(a), dz=Math.sin(a);
+      const x=dx*.055,z=dz*.055,h=.12+.11*noise(i,19);
+      const v=(side,lean,rise,tone)=>m.v(x-dz*side+dx*lean,h*rise,z+dx*side+dz*lean,0,1,0,tone);
+      const foot=[.56,.68,.61], mid=[1.03,1.05,.95];
+      const p=v(-.034,0,-.08,foot),q=v(.034,0,-.08,foot);
+      const l=v(-.023,.048,.64,mid),r=v(.023,.048,.64,mid);
+      m.quad(p,q,r,l);
+      m.tri(l,r,v(0,.128,1,[1.44,1.28,.94]));
     }
     return m.geometry();
   }
-  #grass([x0, y0, x1, y1]) {
-    const t = this.t, spots = [];
-    const inMark = (x, y) => t.cover[t.at(Math.floor(x - .5), Math.floor(y - .5))] || t.landmarks.some((m) => x > m.x + .2 && x < m.x + m.width + .8 && y > m.y + .2 && y < m.y + m.height + .8);
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-      if (t.isBeach(x, y) || t.isWater(x, y)) continue;
-      const clump = Math.sin(x * .37 + Math.sin(y * .23) * 2) + Math.sin(y * .41 + Math.sin(x * .19) * 2);
-      const n = clump > .9 ? 4 : clump > 0 ? 2 : noise(x, y) > .72 ? 1 : 0;
-      for (let k = 0; k < n; k++) {
-        const px = x + .16 + noise(x + k * 7, y) * .68, pz = y + .16 + noise(x, y + k * 13) * .68;
-        if (!inMark(px, pz)) spots.push([px, t.lv(x, y), pz, noise(px, pz)]);
+
+  #wildflowers() {
+    const m=new Mesh();
+    for(let i=0;i<3;i++) {
+      const x=.13*Math.cos(i*2.4),z=.13*Math.sin(i*2.4),h=.14+.08*noise(i,27);
+      const leaf=[.18,.36,.068], white=[1,1,1];
+      m.tri(m.v(x-.013,0,z,0,1,0,leaf),m.v(x+.013,0,z,0,1,0,leaf),m.v(x,h,z,0,1,0,leaf));
+      const center=m.v(x,h,z,0,1,0,[1,.55,.08]);
+      for(let j=0;j<5;j++){
+        const tip=a=>m.v(x+.071*Math.cos(a),h+.024,z+.071*Math.sin(a),0,1,0,white);
+        m.tri(center,tip(j*1.257),tip(j*1.257+1.12));
       }
     }
-    if (!spots.length) return null;
-    const mesh = new THREE.InstancedMesh(this.tuft, this.blade, spots.length), o = new THREE.Object3D(), c = new THREE.Color();
-    spots.forEach(([x, h, z, r], i) => {
-      o.position.set(x, h, z); o.rotation.y = r * 6.28; o.scale.setScalar(.75 + r * .7); o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, c.setRGB(...GREENS[h]).multiplyScalar(.92 + r * .22));
-    });
-    mesh.receiveShadow = true;
-    mesh.userData.grass = true;
-    return mesh;
+    return m.geometry();
+  }
+
+  #grass([x0,y0,x1,y1],group) {
+    const t=this.t, grass=[], flowers=[];
+    const place=(x,z,h,r,edge=false)=>{
+      if(t.cover[t.at(Math.floor(x-.5),Math.floor(z-.5))] ||
+        t.landmarks.some(m=>x>m.x+.2 && x<m.x+m.width+.8 && z>m.y+.2 && z<m.y+m.height+.8)) return;
+      grass.push([x,h,z,r,edge]);
+      if(!edge && r>.96) flowers.push([x,h,z,noise(z,x)]);
+    };
+    for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++) {
+      if(t.isBeach(x,y)||t.isWater(x,y)) continue;
+      const h=t.lv(x,y), patch=Math.sin(x*.46+2*Math.sin(y*.35))+Math.cos(y*.5+1.8*Math.cos(x*.21));
+      const count=patch>1 ? 6 : patch>.12 ? 3 : noise(x,y)>.54 ? 1 : 0;
+      for(let k=0;k<count;k++) {
+        const px=x+.15+noise(x+7*k,y+1)*.7,pz=y+.15+noise(x+3,y+13*k)*.7;
+        place(px,pz,h,noise(px,pz));
+      }
+      for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        if(t.solid(x+dx,y+dz)>=h) continue;
+        for(let k=0;k<3;k++) {
+          const r=noise(x+k*5+dz,y+dx), s=(k-1)*.23+.13*(r-.5);
+          place(x+.5+.45*dx+s*dz,y+.5+.45*dz+s*dx,h,r,true);
+        }
+      }
+    }
+    for (const spots of [grass,flowers]) {
+      if(!spots.length) continue;
+      const bloom=spots===flowers, mesh=new THREE.InstancedMesh(bloom?this.blooms:this.tuft,this.blade,spots.length);
+      const o=new THREE.Object3D(),c=new THREE.Color();
+      spots.forEach(([x,h,z,r,edge],i)=>{
+        o.position.set(x,h,z);o.rotation.y=r*6.28;o.scale.setScalar(edge ? .75+r*.38:.76+r*.69);o.updateMatrix();
+        mesh.setMatrixAt(i,o.matrix);
+        mesh.setColorAt(i,bloom ? c.set(r<.66?'#fff9da':'#ffdc72') : c.setRGB(...GREENS[h]).multiplyScalar(.82+r*.24));
+      });
+      mesh.receiveShadow=true;
+      mesh.userData.grass=true;
+      group.add(mesh);
+    }
   }
 
   /** Airborne spray at the foot of every waterfall. */

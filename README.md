@@ -106,6 +106,10 @@ Drag with **Pan** to move, right-drag in 3D to turn, and scroll to zoom. The pla
 
 Open **View settings** to choose Perspective, Orthographic or Walk. Orthographic keeps parallel edges aligned while editing. Walk starts near the camera target on accessible ground. Drag to look around, move with WASD or arrows, hold Shift to move faster, and press Escape to leave. Paths across bridges and ramps follow the deck. This is a design preview with approximate collisions.
 
+**Season** changes grass, shrubs and tree colors in 3D. In spring, pink trees bloom and shed petals. Blades, little wildflowers, stones and roots are scenery. They add no objects or load to the plan. The 2D plan and build guide keep their functional colors.
+
+**Lighting effects** enables contact shadows, bloom and color grading. Switch it off for lighter rendering. **Miniature focus** softens the foreground and background when using Pan in perspective. The editor keeps a sharp view during tool use, grid display, previews, walking, orthographic viewing and at whole-island scale. A link can include `season=autumn`, `hour=16.5`, `effects=off` or `focusBlur=off`.
+
 Use the time slider for daylight, sunset and illuminated windows after dark. The renderer respects reduced-motion settings. A link can select a camera with `view=ortho`, `view=walk` or `view=2d` and optionally focus on `focus=x,y,distance`.
 
 ## Construction guide
@@ -205,7 +209,7 @@ for interoperability. The two fixed landmarks are separate from the 869 catalog
 entries. PetitMaker is licensed under FSL-1.1-ALv2. No models or icons are bundled.
 
 Run `python3 -m unittest discover -s tests` from the project root. Planet-dependent
-tests skip if the original planet data is unavailable. Run the brush geometry checks with Node 22 using `node --experimental-default-type=module tests/brush.mjs`.
+tests skip if the original planet data is unavailable. Run the brush geometry checks with Node 22 using `node --experimental-default-type=module tests/brush.mjs`. With Node 22.15+ you can also run `node --experimental-default-type=module tests/visuals.mjs` to check botanical meshes and seasonal transitions without a browser.
 
 ## License
 

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { PAD } from './terrain.js';
 
 export const shared = {
-  uTime: { value: 0 }, uFocus: { value: new THREE.Vector2() }, uBend: { value: .0011 },
+  uSeason: { value: 0 }, uTime: { value: 0 }, uFocus: { value: new THREE.Vector2() }, uBend: { value: .0011 },
   uNight: {value:0}, uContact: {value:null}, uOrigin: {value:new THREE.Vector2()},
   uHeights: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uGrid: { value: 0 }, uSnap: { value: 1 }, uOffset: { value: 0 },
   uSun: { value: new THREE.Vector3(.4, .8, .3) }, uSunColor: { value: new THREE.Color('#fff') }, uSky: { value: new THREE.Color('#bfe3f5') },
@@ -47,18 +47,37 @@ export function dress(mat, { ground = false, wind = 0, occlude = true, upright =
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime, uBend; uniform vec2 uFocus; varying vec3 vW;')
-      .replace('#include <project_vertex>', BEND.replace('WIND', wind ? `float lift = max(0., position.y) * ${wind.toFixed(3)}; bent.xz += lift * vec2(sin(uTime * 1.7 + vW.x * .6 + vW.z * .3), cos(uTime * 1.3 + vW.z * .5)) ;` : ''));
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uHeights, uContact; uniform vec2 uSize, uOrigin; uniform float uGrid, uNight, uSnap, uOffset; varying vec3 vW;\n${NOISE}${OCCLUSION}`)
+      .replace('#include <project_vertex>', BEND.replace('WIND', wind ? `float lift = max(0., position.y) * ${wind.toFixed(3)};
+        float breeze = uTime*1.6+dot(vW.xz,vec2(.64,.27));
+        bent.xz += lift*vec2(sin(breeze)+.32*sin(2.27*breeze),.65*cos(breeze*.82));` : ''));
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uHeights, uContact; uniform vec2 uSize, uOrigin; uniform float uGrid, uNight, uSnap, uOffset, uSeason; varying vec3 vW;\n${NOISE}${OCCLUSION}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+        ${ground || upright ? `
+        // Only living grass is recolored. Sand, stems, rock and soil keep their hues.
+        float turf = smoothstep(.014,.11,diffuseColor.g-diffuseColor.r);
+        vec3 meadow = diffuseColor.rgb;
+        if(uSeason==1.) meadow *= vec3(.69,.92,1.22);
+        if(uSeason==2.) meadow = vec3(.99,.63,.17)*diffuseColor.g;
+        if(uSeason==3.) meadow = vec3(.73,.865,.97)*(.54+.59*diffuseColor.g);
+        diffuseColor.rgb=mix(diffuseColor.rgb,meadow,turf);` : ''}
         ${ground ? `
         float broad = fbm(vW.xz * .11), fine = vnoise(vW.xz * 2.3), speck = vnoise(vW.xz * 9. + vW.y * 7.);
-        diffuseColor.rgb *= .86 + broad * .2 + fine * .08 + speck * .08;
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.03, .78), smoothstep(.5, .8, broad) * .5);
-        vec2 shade = texture2D(uContact,vW.xz/uSize).rg;
+        vec4 shade=texture2D(uContact,vW.xz/uSize);
+        float patchiness = smoothstep(.39,.72,broad+.14*(fine-.5));
+        float fleck = smoothstep(.67,.73,fbm(vW.xz*.71)+.14*(speck-.5));
+        diffuseColor.rgb *= .8+broad*.23+fine*.08+speck*.067;
+        vec3 bright = (uSeason==3.) ? vec3(1.04) : vec3(1.26,1.08,.76);
+        diffuseColor.rgb *= mix(vec3(1.),bright,turf*(patchiness*.73+fleck*.55));
+        float verge = smoothstep(.06,.76,shade.b+.11*(speck-.5));
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.63,.425,.206),.44*verge*turf);
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.9,.72,.38),.62*turf*smoothstep(.08,.74,shade.a+.16*(fine-.5)));
         diffuseColor.rgb *= 1.-.44*shade.r;
         diffuseColor.rgb += vec3(1.7,.68,.1)*uNight*shade.g;
-        float stone = 1.-smoothstep(.01,.1,abs(fract(vW.y)-.5));
-        diffuseColor.rgb *= 1.-stone*(.14*fbm(vec2(vW.x+vW.z,vW.y*4.))+.1*(1.-smoothstep(.01,.1,fract(vW.y+broad*.19))));
+        // Irregular pale seams in exposed earth, continuous across tile boundaries.
+        float strata = fract(vW.y + broad*.34 + .06*fine);
+        float earth = smoothstep(.045,.2,diffuseColor.r-diffuseColor.g)*step(.01,vW.y);
+        float band = smoothstep(.34,.39,strata)-smoothstep(.54,.61,strata);
+        diffuseColor.rgb *= 1.+earth*(band*.17+.16*(speck-.52)-.14*smoothstep(.7,.94,strata));
         vec2 cell = abs(fract((vW.xz-uOffset)/uSnap) - .5), area = abs(fract((vW.xz - uOrigin - .5) / 16.) - .5);
         float fw = max(fwidth(vW.x), fwidth(vW.z));
         float line = smoothstep(.5 - .02 - fw, .5 - fw * .3, max(cell.x, cell.y)) * smoothstep(.4, .08, fw);

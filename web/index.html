@@ -66,6 +66,9 @@
 <aside class="panel card" id="options" hidden>
  <div class="row"><h2>View</h2><button class="close" aria-label="Close view settings">×</button></div>
  <label>Camera<select id="cameraMode"><option value="orbit">Perspective</option><option value="ortho">Orthographic</option><option value="walk">Walk</option></select></label>
+ <label>Season<select id="season"><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+ <label title="Screen-space contact shadows, color and bloom">Lighting effects<input id="effects" type="checkbox" checked></label>
+ <label title="Soft focus in perspective when panning with the grid off">Miniature focus<input id="miniature" type="checkbox" checked></label>
  <label>Time of day<output id="clock"></output></label>
  <input aria-label="Time of day" id="time" type="range" min="0" max="23.75" step=".25" value="10">
  <label>Tile grid · G<input id="grid" type="checkbox"></label>

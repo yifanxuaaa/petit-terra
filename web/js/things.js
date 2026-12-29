@@ -2,6 +2,7 @@
 // thousands of them cost only a few draw calls.
 import * as THREE from 'three';
 import { Mesh, mix, noise, rgb } from './mesh.js';
+import { plants, tint, fallingPetals, distantCrown } from './flora.js';
 import { dress, shared } from './materials.js';
 
 export const COLOR = { green: '#6cbb4c', pink: '#f59fc0', red: '#e2534d', orange: '#f2913d', yellow: '#f7cf46', white: '#fbf7ee', blue: '#6fa8ec', purple: '#a582d8', brown: '#a9784d', teal: '#58b9ae' };
@@ -13,9 +14,11 @@ const FAMILY_TINT = { tree: 'green', fruit: 'red', pine: 'green', flower: 'pink'
 function join(parts) {
   const p = [], n = [], c = [];
   for (const [geo, color] of parts) {
-    const g = geo.index ? geo.toNonIndexed() : geo, k = rgb(color);
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    const k = color ? rgb(color) : null;
     p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array);
-    for (let i = 0; i < g.attributes.position.count; i++) c.push(...k);
+    if (k) for (let i = 0; i < g.attributes.position.count; i++) c.push(...k);
+    else c.push(...g.attributes.color.array);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
@@ -25,24 +28,19 @@ const ball = (r, x, y, z, flat = 1, d = 2) => new THREE.IcosahedronGeometry(r, d
 const rod = (a, b, h, x, y, z, n = 7) => new THREE.CylinderGeometry(a, b, h, n).translate(x, y + h / 2, z);
 const cube = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z);
 const cone = (r, h, x, y, z, n = 10) => new THREE.ConeGeometry(r, h, n).translate(x, y + h / 2, z);
-const W = '#ffffff', SHADE = '#e4e4e4', BARK = '#8a6545', LEAF = '#5da844';
+const W = '#ffffff', SHADE = '#e4e4e4';
 const spots = [[-.26, -.22], [.24, -.27], [0, .02], [-.27, .25], [.27, .24]];
 
 // `own` keeps its colours; `tint` takes the colour of the object.
 const SHAPES = {
-  tree: { own: [[rod(.1, .16, 1.1, 0, 0, 0), BARK]], tint: [[ball(.72, 0, 1.75, 0, .92), W], [ball(.5, .42, 1.42, .16, .9), SHADE], [ball(.5, -.4, 1.45, -.14, .9), SHADE], [ball(.46, -.08, 2.2, .06, .9), W],
-    [ball(.31,.22,1.56,.6,.85,1),SHADE],[ball(.38,-.54,1.92,.24,.84,1),W],
-    [ball(.36,.44,2.04,-.25,.92,1),W]] },
-  fruit: { own: [[rod(.1, .16, 1.1, 0, 0, 0), BARK], [ball(.74, 0, 1.75, 0, .92), LEAF], [ball(.5, .42, 1.42, .16, .9), '#549c3d'], [ball(.5, -.4, 1.45, -.14, .9), '#549c3d']],
-    tint: [[.5, 1.5, .52], [-.45, 1.75, .5], [.1, 2.05, .6], [.72, 1.75, -.1], [-.7, 1.5, -.1], [0, 1.45, -.72]].map(([x, y, z]) => [ball(.13, x, y, z, 1, 1), W]) },
-  pine: { own: [[rod(.09, .14, .6, 0, 0, 0), BARK]], tint: [[cone(.74, 1.1, 0, .45, 0), SHADE], [cone(.58, 1, 0, 1.05, 0), W], [cone(.4, .95, 0, 1.65, 0), W]] },
+  ...plants,
   flower: { own: [...spots.map(([x, z]) => [rod(.02, .025, .3, x, 0, z, 4), '#4f9a3d']), [ball(.2, 0, .04, 0, .5, 1), '#5fae48'],
+    ...spots.flatMap(([x,z])=>[-1,1].map(side=>[new THREE.IcosahedronGeometry(1,0)
+      .scale(.099,.035,.053).rotateZ(side*.57).translate(x+side*.07,.16+side*.041,z),'#57944a'])),
     ...spots.map(([x,z],i)=>[ball(.065,x,.385+.05*(i%2),z,.82,0),'#ffcd4d'])], tint: spots.flatMap(([x,z],i) => Array.from({length:5},(_,k) => {
     const a = k*2*Math.PI/5;
-    return [ball(.079,x+.076*Math.cos(a),.35+.05*(i%2),z+.076*Math.sin(a),.68,0),k%2 ? W : SHADE];
+    return [ball(.096,x+.09*Math.cos(a),.35+.05*(i%2),z+.09*Math.sin(a),.57,0),k%2 ? W : SHADE];
   })) },
-  bush: { own: [], tint: [[ball(.4, 0, .28, 0, .85), W], [ball(.27, .2, .2, .18, .85, 1), SHADE], [ball(.27, -.2, .2, -.16, .85, 1), SHADE]] },
-  hedge: { own: [], tint: [[cube(1, .72, .86, 0, 0, 0), W]] },
   crop: { own: spots.filter((_, i) => i !== 2).map(([x, z]) => [cone(.13, .34, x, .02, z, 6), '#6fb04a']), tint: spots.filter((_, i) => i !== 2).map(([x, z]) => [ball(.09, x, .32, z, 1, 1), W]) },
   fence: { own: [[cube(.12, .62, .12, -.34, 0, 0), '#c79c68'], [cube(.12, .62, .12, .34, 0, 0), '#c79c68'], [cube(1, .1, .07, 0, .2, 0), '#d9b17c'], [cube(1, .1, .07, 0, .42, 0), '#d9b17c']], tint: [] },
   lamp: { own: [[rod(.05, .09, 1.7, 0, 0, 0), '#6b5a4a'], [ball(.2, 0, 1.85, 0), '#ffeeb8']], tint: [] },
@@ -60,18 +58,56 @@ const ready = {};
 export class Things {
   constructor(root) { this.group = new THREE.Group(); root.add(this.group); }
 
+  season(index) {
+    if(this.petals) this.petals.visible = index===0 && !this.distant && !this.calm;
+    if(this.blossoms) this.blossoms.visible = index===0 && !this.distant;
+    for(const mesh of this.group.children) {
+      const {species,items}=mesh.userData;
+      if(!species) continue;
+      const color=new THREE.Color();
+      items.forEach((i,n)=>{
+        const r=noise(i.x,i.y);
+        color.set(tint(species,i,r,index) ?? COLOR[i.color] ?? COLOR.green);
+        mesh.setColorAt(n,color.multiplyScalar(.88+.25*r));
+      });
+      mesh.instanceColor.needsUpdate=true;
+    }
+  }
+
+  detail(distance,calm) {
+    const distant=distance>(this.distant ? 118 : 135);
+    if(this.distant===distant && this.calm===calm) return false;
+    this.distant=distant;
+    this.calm=calm;
+    for(const mesh of this.group.children) {
+      const kind=mesh.userData.species;
+      if(kind) mesh.geometry = distant ? (ready[kind+'far'] ??= distantCrown(kind)) : ready[kind+'tint'];
+    }
+    this.season(shared.uSeason.value);
+    return true;
+  }
+
   show(t) {
-    this.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); });
+    this.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh || o.isPoints) o.geometry.dispose(); });
     this.group.clear();
+    this.petals=this.blossoms=null;
+    this.distant=undefined;
     const road = buildRoads(t);
     if (road.i.length) { const o = new THREE.Mesh(road.geometry(), roads); o.receiveShadow = true; this.group.add(o); }
     const kinds = new Map(), single = [];
     for (const i of t.items) {
       if (!SHAPES[i.kind]) { single.push(i); continue; }
-      if (!kinds.has(i.kind)) kinds.set(i.kind, []);
-      kinds.get(i.kind).push(i);
+      const kind = i.kind==='tree' && (i.color==='pink' || /cherry-blossom|sakura/.test(i.catalogId)) ? 'cherry' : i.kind;
+      if (!kinds.has(kind)) kinds.set(kind, []);
+      kinds.get(kind).push(i);
     }
-    for (const [kind, list] of kinds) for (const part of ['own', 'tint']) if (SHAPES[kind][part].length) this.#many(kind, part, list, t);
+    for (const [kind, list] of kinds) for (const part of ['own', 'tint']) if (SHAPES[kind][part].length) this.#many(kind, part, list);
+    if(kinds.has('cherry')) {
+      this.blossoms=this.#many('cherry','blossoms',kinds.get('cherry'));
+      this.petals=fallingPetals(kinds.get('cherry'));
+      this.group.add(this.petals);
+    }
+    this.season(shared.uSeason.value);
     const panes = [];
     for (const i of t.items) {
       if (i.kind === 'lamp') panes.push(stand(join([[ball(.21,0,1.85,0),W]]),i,i.base));
@@ -84,30 +120,30 @@ export class Things {
     }
   }
 
-  #many(kind, part, list, t) {
-    const geo = ready[kind + part] ??= join(SHAPES[kind][part]);
-    const mesh = new THREE.InstancedMesh(geo, ['tree', 'fruit', 'pine', 'flower', 'bush', 'crop'].includes(kind) ? leafy : plain, list.length), o = new THREE.Object3D(), c = new THREE.Color();
+  #many(kind, part, list) {
+    const parts=SHAPES[kind][part];
+    // Keep indexed leaf geometry shared across instances and rebuilds.
+    const geo = ready[kind+part] ??= (parts[0][1]===null ? parts[0][0] : join(parts));
+    const mesh = new THREE.InstancedMesh(geo, (plants[kind] || ['flower','crop'].includes(kind)) ? leafy : plain, list.length), o = new THREE.Object3D(), c = new THREE.Color();
     const natural = !['hedge', 'fence', 'bench', 'lamp', 'fountain'].includes(kind);
     list.forEach((i, n) => {
       const r = noise(i.x, i.y), [w, h] = i.size;
       o.position.set(i.x + .5 + w / 2, i.base, i.y + .5 + h / 2);
       o.rotation.y = natural ? r * 6.28 : -(i.turn ?? 0) * Math.PI / 2;
       const size = natural ? .81 + noise(i.y,i.x)*.39 : 1;
-      const tree = ['tree','fruit','pine'].includes(kind);
+      const tree = ['tree','fruit','pine','cherry'].includes(kind);
       o.scale.set(size, tree ? size*(.87+.36*noise(i.x+7,i.y)) : size, size);
       o.updateMatrix();
       mesh.setMatrixAt(n, o.matrix);
-      if (part === 'tint') {
-        const tone = COLOR[i.color ?? FAMILY_TINT[kind]] ?? W;
-        const palette = kind === 'pine' ? ['#306e55','#418652','#498953','#46826a'] :
-          ['#70ab40','#659d39','#87bb45','#55a65e'];
-        const green = !i.color || i.color === 'green';
-        c.set(green && ['pine','tree','bush'].includes(kind) ? palette[Math.floor(r*4)] : tone);
+      if (part === 'tint' && !plants[kind]) {
+        c.set(COLOR[i.color ?? FAMILY_TINT[kind]] ?? W);
         mesh.setColorAt(n,c.multiplyScalar(.9+r*.21));
       }
     });
+    if (part==='tint' && plants[kind]) mesh.userData={species:kind,items:list};
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
     this.group.add(mesh);
+    return mesh;
   }
 }
 
