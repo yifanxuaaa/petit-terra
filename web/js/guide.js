@@ -95,13 +95,13 @@ function diagram(parent,type,layer,patch,labels=[]) {
   g.restore();
   g.textAlign='center';g.textBaseline='middle';g.font='600 20px system-ui';g.fillStyle=ink;
   g.strokeStyle=patch?'#1c4e4944':'#1c4e4966';g.lineWidth=1.5;
-  for (let a=patch?x:ox+Math.ceil(-ox/16)*16;a<x+w;a+=patch?1:16) {
+  for (let a=patch?x:ox+.5+Math.ceil(-ox/16)*16;a<x+w;a+=patch?1:16) {
     g.beginPath();g.moveTo(X(a),t);g.lineTo(X(a),Y(y+h));g.stroke();
-    g.fillText(String(patch?a-.5:a),X(a+(patch ? .5 : 0)),t-21);
+    g.fillText(String(a-.5),X(a+(patch ? .5 : 0)),t-21);
   }
-  for (let b=patch?y:oy+Math.ceil(-oy/16)*16;b<y+h;b+=patch?1:16) {
+  for (let b=patch?y:oy+.5+Math.ceil(-oy/16)*16;b<y+h;b+=patch?1:16) {
     g.beginPath();g.moveTo(l,Y(b));g.lineTo(X(x+w),Y(b));g.stroke();
-    g.fillText(String(patch?b-.5:b),l-32,Y(b+(patch ? .5 : 0)));
+    g.fillText(String(b-.5),l-32,Y(b+(patch ? .5 : 0)));
   }
   g.strokeStyle=ink;g.strokeRect(l,t,w*scale,h*scale);
   if (!patch) {
@@ -172,7 +172,7 @@ function explode(parent) {
   paint();
 }
 const buildingNote = (analysis.buildings-analysis.disconnected.length)+' of '+analysis.buildings+
-  ' entrances connected · Peak load '+analysis.peakLoad+' / 10,000';
+  ' entrances connected · '+analysis.requirements.neighbors+'/10 neighbor sites · Peak load '+analysis.peakLoad+' / 10,000';
 page('Overview','Island plan',W+' × '+H+' tiles · '+items.length+' objects · '+buildingNote,el=>{
   if(data.issues.length) add(el,'p','Check before building — '+data.issues.slice(0,3).join(' · '),'warn');
   diagram(el,'overview');key(el,[['Grass',grass],['Shore',coast],['Water',water],['Planting',grove],['Structures and objects',built],['Paving',path],['Landmarks','#adac95']]);
@@ -203,7 +203,7 @@ for(const row of items){
   regions.get(id).rows.push(row);
 }
 for(const {x,y,rows} of regions.values())batches(rows,16,(part,i)=>{
-  page('Placement','Region '+x+', '+y+' · '+i,
+  page('Placement','Region '+String.fromCharCode(65+(y-oy)/16)+(1+(x-ox)/16)+' · '+x+', '+y+' · '+i,
     'Use the top-left object coordinate and clockwise turn from the catalog pose. Footprints may extend into the next region.',el=>{
       const group=add(el,'div',null,'split');
       diagram(group,'plot',0,[x+.5,y+.5,16,16],part);
@@ -211,6 +211,13 @@ for(const {x,y,rows} of regions.values())batches(rows,16,(part,i)=>{
         [n,[id,color,span?'span '+span:''].filter(Boolean).join(' · '),a+', '+b,w+' × '+d,h,turn+'°']));
     },x+', '+y+' / '+i);
 });
+const corners = Object.entries(data.corners || {}).map(([key, bits])=>{
+  const [target,i] = key.split(':');
+  return [target==='road'?'Round pavement':'Square bank',i%W,Math.floor(i/W),
+    ['NW','NE','SE','SW'].filter((_,j)=>bits & (1<<j)).join(', ')];
+});
+batches(corners,18,(rows,i)=>page('Finishing','Corner refinements · '+i,
+  'Use the terrain grid for banks and the object grid for paving.',el=>table(el,['Action','X','Y','Corners'],rows)));
 batches(shopping,18,(rows,i)=>page('Inventory','Shopping list · '+i,
   'Count one per object and one per surface tile. Crop plots marked path-farmland-crop are automatic. Quantities describe this design, before inventory deductions.',el=>
     table(el,['Category','Catalog ID','Color','Span','Quantity'],rows)));

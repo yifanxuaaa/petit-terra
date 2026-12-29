@@ -11,11 +11,26 @@ from .world import CHUNK_LOAD, DIRS, GRASS, RIM, SAND, WATER, Problem, TerraErro
 COLORS = ("green", "pink", "red", "orange", "yellow", "white", "blue", "purple", "brown", "teal")
 
 
+STAGES = {"starter": 5, "small": 5, "charming": 7, "bright": 7, "villa": 7}
+
+
 def size(item):
     k = kind_for(item)
+    if catalog_id(item) == ALIASES["home"] and item.get("stage"):
+        width = STAGES[item["stage"]]
+        return (4, width) if item.get("turn", 0) % 2 else (width, 4)
     # A bridge starts on the first bank. Its far end rests on the opposite bank.
     h = item.get("span", 3) + 1 if k.category == "bridge" else k.h
     return (h, k.w) if item.get("turn", 0) % 2 else (k.w, h)
+
+
+def measurements(item):
+    """Catalog dimensions, rotated occupied rectangle and terrain support are distinct."""
+    k = kind_for(item)
+    cells = under(item)
+    support = [len(set(axis)) for axis in zip(*cells)]
+    return dict(catalog=[k.w, 4 if k.category == "bridge" else k.h],
+                footprint=size(item), support=support, gap=item.get("span"))
 
 
 def body(item):
@@ -246,7 +261,7 @@ class Placer:
         self.count = Counter(catalog_id(i) for i in w.items)
         self.remaining = farm_limit(w) - sum(r in FARMS for r in w.road)
 
-    def add(self, kind, x, y, turn=None, color=None, span=None):
+    def add(self, kind, x, y, turn=None, color=None, span=None, stage=None):
         w = self.w
         item = dict(id=self.next, kind=kind, x=x, y=y, turn=turn or 0)
         if color:
@@ -258,6 +273,12 @@ class Placer:
             if vacant != ALIASES["house"]:
                 item["catalog"] = vacant
         k, key = kind_for(item), catalog_id(item)
+        if stage is not None and (key != ALIASES["home"] or not isinstance(stage, str) or stage not in STAGES):
+            raise TerraError("Choose a valid stage for the player house.")
+        if key == ALIASES["home"] and (stage or w.arbor is not None):
+            item["stage"] = stage or "starter"
+        if key in CABINS and w.arbor is not None and sum(self.count[c] for c in CABINS) >= 10:
+            return "all ten neighbor sites are reserved"
         if k.limit and self.count[key] >= k.limit:
             return "map quantity limit reached"
         if k.family == "span":

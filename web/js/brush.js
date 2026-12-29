@@ -1,4 +1,4 @@
-import { CHUNK } from './terrain.js';
+import { CHUNK, regionName } from './terrain.js';
 
 export function bounds([x, y], [u, v]) {
   return [Math.min(x, u), Math.min(y, v), Math.abs(x-u)+1, Math.abs(y-v)+1];
@@ -6,7 +6,7 @@ export function bounds([x, y], [u, v]) {
 
 // Interpolate fast pointer moves. A stroke edits each tile exactly once.
 export function stroke(positions, size, shape, t) {
-  const cells = new Set(), radius = (size-1)/2;
+  const cells = new Set(), radius = Math.floor(size/2), end = size-radius-1;
   const add = (x, y) => { if (t.inside(x, y)) cells.add(y*t.W+x); };
   if (shape === 'box') {
     const [x, y, w, h] = bounds(positions[0], positions.at(-1));
@@ -18,8 +18,8 @@ export function stroke(positions, size, shape, t) {
       const n = Math.max(1, Math.abs(u-x), Math.abs(v-y));
       for (let i = 0; i <= n; i++) {
         const a = Math.round(x+(u-x)*i/n), b = Math.round(y+(v-y)*i/n);
-        for (let dx = -radius; dx <= radius; dx++) for (let dy = -radius; dy <= radius; dy++)
-          if (Math.hypot(dx, dy) <= radius+.25) add(a+dx, b+dy);
+        for (let dx = -radius; dx <= end; dx++) for (let dy = -radius; dy <= end; dy++)
+          if (size <= 3 || Math.hypot(dx, dy) <= radius+.25) add(a+dx, b+dy);
       }
       x = u; y = v;
     }
@@ -52,8 +52,8 @@ export function heatmap(g, plan) {
     g.fillStyle = value > 9000 ? '#cb3726a6' : value > 6000 ? '#e8931f9c' : '#1d775789';
     g.fillRect(x, y, size, size);
     g.strokeStyle = '#fff9'; g.strokeRect(x, y, size, size);
-    g.fillStyle = '#103633'; g.fillRect(x+size/2-24, y+size/2-11, 48, 22);
-    g.fillStyle = 'white'; g.fillText(Math.round(value)+'', x+size/2, y+size/2+4);
+    g.fillStyle = '#103633'; g.fillRect(x+size/2-32, y+size/2-11, 64, 22);
+    g.fillStyle = 'white'; g.fillText(regionName(cx,cy)+' · '+Math.round(value), x+size/2, y+size/2+4);
   }
 }
 

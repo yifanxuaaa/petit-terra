@@ -343,7 +343,7 @@ def op_place(w, op, pen):
         spots = sorted((c for c in cells if (c[0] - x0) % dx == 0 and (c[1] - y0) % dy == 0), key=lambda c: (c[1], c[0]))
     placer, why = things.Placer(w), {}
     for x, y in spots:
-        no = placer.add(kind, x, y, things.parse_turn(op["turn"]) if "turn" in op else None, color, span)
+        no = placer.add(kind, x, y, things.parse_turn(op["turn"]) if "turn" in op else None, color, span, op.get("stage"))
         if no:
             why[no] = why.get(no, 0) + 1
         else:
@@ -377,21 +377,73 @@ def op_remove(w, op, pen):
 
 HELP = HELP.replace("THINGS", "\n".join(f"  {n:<9}{k.w}x{k.h}, {k.load:g}  {things.ALIASES[n]}" for n in things.ALIASES for k in [things.KINDS[n]])).replace("COLORNAMES", " ".join(things.COLORS))
 
+def op_upgrade(w, op, pen):
+    stage = op.get("stage")
+    if not isinstance(stage, str) or stage not in things.STAGES:
+        raise TerraError("Choose a player house stage.")
+    home = next((i for i in w.items if things.catalog_id(i) == things.ALIASES["home"]), None)
+    if not home:
+        raise TerraError("Place your player house first.")
+    x, y = planning.door(home)
+    home["stage"] = stage
+    u, v = planning.door(home)
+    home["x"] += x-u
+    home["y"] += y-v
+    w.refresh()
+    pen.changed.add((x,y))
+
+
+def op_profile(w, op, pen):
+    value = op["arbor"] if "arbor" in op else w.arbor
+    w.arbor = None if value is None else planning.integer(value, "arbor", 1, 40)
+    if w.arbor and sum(things.catalog_id(i) in things.CABINS for i in w.items) > 10:
+        raise TerraError("Game mode has space for ten neighbor sites.")
+
+
+def op_corner(w, op, pen):
+    x, y = planning.point(w, op.get("at"))
+    target = op.get("target")
+    index = y*w.width+x
+    if target not in ("land", "road") or (target == "road" and (not w.road[index] or w.road[index] in things.FARMS)):
+        raise TerraError("Choose a paved road or a land corner.")
+    corner = planning.integer(op.get("corner"), "corner", 0, 3)
+    if target == "land":
+        dx, dy = [(-1,-1), (1,-1), (1,1), (-1,1)][corner]
+        def surface(a, b):
+            return w.h(a,b) - .5 * int(w.kind[b*w.width+a] == WATER)
+        if (not w.can_edit(x,y) or w.kind[index] == WATER or
+                any(not w.inside(a,b) or surface(a,b) >= w.h(x,y)
+                    for a,b in [(x+dx,y), (x,y+dy), (x+dx,y+dy)])):
+            raise TerraError("Click the exposed land corner at a cliff or water's edge.")
+    key = f"{target}:{index}"
+    bits = w.corners.pop(key, 0) ^ (1 << corner)
+    if bits:
+        w.corners[key] = bits
+    pen.changed.add((x,y))
+
+
 OPS = {"fill": (op_fill, "raise"), "raise": (op_raise, "raise"), "lower": (op_lower, "lower"), "clear": (op_clear, "lower"),
        "hill": (op_hill, "raise"), "mesa": (op_mesa, "raise"), "water": (op_water, "both"), "cascade": (op_cascade, "both"),
        "road": (op_road, "none"), "place": (op_place, "none"), "remove": (op_remove, "none")}
 KEYS = {"op", "support", "except", "width", *SHAPES}
 OWN = {"fill": {"layer"}, "raise": {"by"}, "lower": {"by"}, "clear": set(), "hill": {"top", "start", "step"}, "mesa": {"top"},
        "water": {"layer"}, "cascade": {"at", "dir", "top", "bottom", "steps", "tread", "run", "pool"},
-       "road": {"style"}, "place": {"item", "at", "every", "color", "turn", "span"}, "remove": {"what"}}
+       "road": {"style"}, "place": {"item", "at", "every", "color", "turn", "span", "stage"}, "remove": {"what"}}
 
 
 OPS.update({name: (planning.generate, "none") for name in planning.OPTIONS})
 OWN.update(planning.OPTIONS)
+OPS.update(upgrade=(op_upgrade, "none"), corner=(op_corner, "none"), profile=(op_profile, "none"))
+OWN.update(upgrade={"stage"}, corner={"at", "target", "corner"}, profile={"arbor"})
 OPS["stamp"] = (editor.stamp, "none")
 OWN["stamp"] = {"blueprint", "at", "turn"}
 HELP += """
 SMART TOOLS
+  town        layout=village|country|riverside|hamlets seed=1 stage=villa on cleared Hexia/Taffeh
+  upgrade     stage=villa    resize the player house around its entrance
+  profile     arbor=1..40 for game mode or null for creative
+  corner      target=land|road at=[x,y] corner=0..3 clockwise from NW
+  place       item=home stage=starter|small|charming|bright|villa at=[x,y]
   stamp       blueprint={...} at=[x,y] turn=0   place a captured design, rotated clockwise
   route       start=[x,y] end=[x,y] style=stone crossings=true   connect doors or tiles
   river       start=[x,y] end=[x,y] width=3 seed=1 meander=0.55
@@ -425,6 +477,12 @@ def apply(w: World, ops: list[dict]) -> list[str]:
                 run(w, op, pen)
             except TerraError as e:
                 raise TerraError(f"Operation {n} ({name}): {e}") from None
+            if name != "corner" and w.corners:
+                for key in list(w.corners):
+                    target, index = key.split(":")
+                    i = int(index)
+                    if (target == "road" and not w.road[i]) or (target == "land" and w.kind[i] == WATER):
+                        del w.corners[key]
             cut = w.settle(pen.keep) if support in ("lower", "both") else 0
             built = w.hold_up(pen.keep) if support in ("raise", "both") else 0
             note = f"{n}. {name}: " + (f"{len(pen.changed)} {op['item']} placed" if name == "place" else f"{len(pen.changed)} removed" if name == "remove" else f"{len(pen.changed)} cells changed")

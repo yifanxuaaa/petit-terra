@@ -1,4 +1,5 @@
-export const $ = id => document.getElementById(id);
+import { layouts, stages, $ } from './island.js';
+export { $ };
 
 const paths = {
   Pan: 'M8 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7q0 7-7 7h-1q-3 0-5-3l-4-6q-1-3 2-2l3 3z',
@@ -39,6 +40,7 @@ const guides = {
 export function configure(s) {
   const tool = s.tool, area = $('fields'), hints = $('hint');
   area.replaceChildren();
+  s.syncGrid();
   $('settings').hidden = tool === 'Pan';
   $('title').textContent = tool === 'Create' ? 'Generate' : tool;
   if (tool === 'Pan') return;
@@ -67,10 +69,18 @@ export function configure(s) {
   const refresh = () => configure(s);
   hints.textContent = 'Drag to paint. Hold Shift to preview, or Space to pan.';
   if (tool === 'Create') {
-    const type = select('generate', '', [['settlement','Settlement'],['landscape','Landscape'],['route','Connect roads'],['river','River'],['forest','Forest']],
+    const type = select('generate', '', [['town','Complete island'],['settlement','Settlement'],['landscape','Landscape'],['route','Connect roads'],['river','River'],['forest','Forest']],
       e => { s.generator = e.target.value; refresh(); });
     const gen = type.value = s.generator;
-    if (gen === 'settlement') number('houses', 'Cabins', 4, 1, 11);
+    if (gen === 'town') {
+      select('layout','Layout',layouts);
+      select('stage','Home',stages).value = 'villa';
+      number('seed','Seed',s.seed,0,2147483647);
+      action('Preview island',()=>s.generate(),false,true);
+      hints.textContent = 'Use cleared Hexia or Taffeh. Includes ten neighbor sites, your house, shop, museum and paths to both landmarks.';
+      return;
+    }
+    if (gen === 'settlement') number('houses', 'Cabins', 4, 1, s.raw.arbor ? 10 : 11);
     if (gen === 'route' || gen === 'settlement') style();
     if (['settlement','forest'].includes(gen)) select('planting','Planting',['mixed','garden','orchard','farm']);
     if (gen === 'route') field('crossings','Bridges & ramps',Object.assign(document.createElement('input'),{type:'checkbox',checked:true}));
@@ -99,14 +109,34 @@ export function configure(s) {
     const search = field('search','',Object.assign(document.createElement('input'),{placeholder:'Search catalog',type:'search'}));
     const box = select('item','',[]), turn = rotation();
     const half = field('half','Half-tile snap',Object.assign(document.createElement('input'),{type:'checkbox'}));
+    const stage = select('stage','Home',stages);
+    const span = select('span','Gap',[[0,'Auto'],3,4,5,6]);
+    const update = () => {
+      const i = s.item;
+      s.syncGrid();
+      if (!i) { s.itemSize = null; hints.textContent = 'No matching objects.'; return; }
+      s.itemSize = i.id === 'building-myhouse' ? [stage.selectedIndex<2 ? 5 : 7,4] :
+        i.category === 'bridge' && +span.value ? [i.size[0],+span.value+1] : i.size;
+      const [w,h] = turn.disabled || !(+turn.value%2) ? s.itemSize : [...s.itemSize].reverse();
+      const crossing = ['bridge','ramp'].includes(i.category);
+      const note = crossing ? ' · '+(i.category==='bridge' ? '3–6 gap, equal banks' : 'one layer, 4 support rows') :
+        ' · '+i.load+' load';
+      hints.textContent = w+' × '+h+' tiles'+note+'. Click to preview.';
+    };
+    half.onchange = turn.onchange = stage.onchange = span.onchange = update;
     box.onchange = () => {
       const item = s.item = s.catalog.find(i => i.id === box.value);
       turn.disabled = !item?.rotate || ['bridge','ramp'].includes(item.category);
       half.disabled = !item?.half;
-      hints.textContent = item ? item.size.join(' × ')+' tiles · '+item.load+' load. Click to preview placement.' : 'No matching objects.';
+      stage.parentElement.hidden = item?.id !== 'building-myhouse';
+      span.parentElement.hidden = item?.category !== 'bridge';
+      turn.value = item?.id.endsWith('-cabin') && s.raw.arbor ? 1 : 0;
+      update();
     };
     search.oninput = () => {
-      const list = s.catalog.filter(i => i.category !== 'road' && (i.id+' '+i.category).includes(search.value.toLowerCase()));
+      const names = {'building-myhouse':'player house home','facility-shop':'Glenn’s Goods shop','facility-pavilion':'museum Omni-Gallery Ecohouse'};
+      const list = s.catalog.filter(i => i.category !== 'road' &&
+        [i.id,i.category,names[i.id],i.id.endsWith('-cabin')?'neighbor house':''].join(' ').toLowerCase().includes(search.value.toLowerCase()));
       box.replaceChildren(...list.map(i => new Option(i.id,i.id)));
       if (list.some(i => i.id === s.item?.id)) box.value = s.item.id;
       box.onchange();
@@ -123,8 +153,16 @@ export function configure(s) {
       for (const i of s.catalog.filter(i => i.category === 'road')) road.add(new Option(i.id, i.id));
     }
     if (tool === 'Erase') select('what','Remove',['all','objects','roads']);
-    const shape = select('shape','Brush',[['paint','Freehand'],['line','Line'],['box','Rectangle']], () => { size.parentElement.hidden = shape.value === 'box'; });
-    const size = select('size','Diameter',[1,3,5,7,9,13].map(i=>[i,i+' tiles']));
+    const brushes = [['paint','Freehand'],['line','Line'],['box','Rectangle']];
+    if (tool !== 'Erase') brushes.push(['corner','Refine corner']);
+    const shape = select('shape','Brush',brushes, () => {
+      size.parentElement.hidden = ['box','corner'].includes(shape.value);
+      hints.textContent = shape.value === 'corner' ?
+        (tool === 'Road' ? 'Click a paved corner to round or square it.' : 'Click the land side of a cliff or shoreline corner to toggle rounding.') :
+        'Drag to paint. Hold Shift to preview, or Space to pan.';
+    });
+    const sizes = s.raw.arbor ? [1,2,3] : [1,2,3,5,7,9,13];
+    const size = select('size','Size',sizes.map(i=>[i,i<=3 ? i+' × '+i : 'Circle · '+i]));
     size.value = tool === 'Water' ? 3 : 1;
     if (tool === 'Erase') hints.textContent = 'Erase objects and paths. To reset terrain, use Land → clear.';
   }

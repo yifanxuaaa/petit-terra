@@ -7,10 +7,11 @@ import random
 from collections import deque
 from functools import lru_cache
 
-from . import things
+from . import islands, things
 from .world import DIRS, LAND, WATER, TerraError
 
 OPTIONS = {
+    "town": {"seed", "layout", "style", "stage"},
     "route": {"start", "end", "style", "crossings"},
     "river": {"start", "end", "width", "seed", "meander"},
     "forest": {"rect", "density", "seed", "planting"},
@@ -84,13 +85,15 @@ def analyze(w):
                     seen.add(q)
         if len(seen) > len(largest):
             largest = seen
-    return {"buildings": len(gates), "disconnected": [list(p) for p in gates.values() if p not in largest],
-            "networks": components, "roadCells": len(paths), "peakLoad": round(max(things.loads(w).values(), default=0), 2)}
+    peak = max(things.loads(w).values(), default=0)
+    return {"requirements": islands.requirements(w, largest, gates.values(), peak),
+            "advice": islands.advice(w), "buildings": len(gates), "disconnected": [list(p) for p in gates.values() if p not in largest],
+            "networks": components, "roadCells": len(paths), "peakLoad": round(peak, 2)}
 
 
 def rate(w, before, report):
     """Compare validated proposals with a transparent, deterministic heuristic."""
-    kinds, heights, roads, objects = before
+    kinds, heights, roads, objects = before[:4]
     work, points = 0, []
     for i, h in enumerate(w.level):
         effort = max(abs(h-heights[i]), int(w.kind[i] != kinds[i])) + (w.road[i] != roads[i])
@@ -119,8 +122,8 @@ def rate(w, before, report):
 def candidates(project, op, count=3):
     """Rank consecutive seeds. Every trial starts from the same unmodified project."""
     from .shapes import apply
-    if not isinstance(op, dict) or op.get("op") not in ("forest", "river", "settlement", "landscape"):
-        raise TerraError("Compare a seeded forest, river, settlement or landscape.")
+    if not isinstance(op, dict) or op.get("op") not in ("forest", "river", "settlement", "landscape", "town"):
+        raise TerraError("Compare a seeded forest, river, settlement, landscape or town.")
     seed = integer(op.get("seed", 1), "seed", 0, 2147483647)
     before = project.world.snapshot()
     valid, rejected = [], []
@@ -413,7 +416,7 @@ def generate(w, op, pen):
     if name == "route" and type(op.get("crossings", True)) is not bool:
         raise TerraError("crossings must be true or false.")
     {"route": route, "river": river, "forest": forest, "landscape": landscape,
-     "settlement": settlement}[name](w, op, pen)
+     "town": islands.town, "settlement": settlement}[name](w, op, pen)
     if "rect" in op:
         x, y, a, b = box(w, op["rect"])
         for i in range(w.width*w.height):

@@ -91,9 +91,11 @@ this release.
 
 `garden-town` is a whole planet traced from a picture; it needs the Hexia planet from Setup.
 
-Run `./terra view` to open the local editor. Choose **+** for a new stand-in island or pick a saved map.
+Run `./terra view` to open the local editor. Choose **+** for a new Hexia or Taffeh map, or use the synthetic demo without external template data. Choose **Original terrain** to keep the source landscape or **Cleared terrain** for a fresh build with the same coast and landmarks.
 Drag with **Pan** to move, right-drag in 3D to turn, and scroll to zoom. The plan and 3D view share the same edits.
 
+- **G** switches the tile grid on and off. Land and water use terrain coordinates. Roads, erasing, routing and objects use an origin half a tile farther east and south. Compatible objects can snap every half tile. Zoom in for individual squares. The 2D regional grid uses lettered rows and numbered columns.
+- **Game** offers 1×1, 2×2 and 3×3 square brushes. A 2×2 brush centers on the nearest grid intersection. **Creative** adds large round brushes and removes the Arbor farm and neighbor limits. Both modes enforce support, protected land, catalog quantities and regional load. **Refine corner** toggles individual paved corners and exposed land corners along cliffs and water. Blueprint rotations include the corner directions.
 - **Land**, **Water**, **Road** and **Erase** have freehand, line and rectangle brushes. A stroke saves as one undo step. Hold Shift as you release to preview first. Erase removes objects and roads. Land → clear resets the terrain.
 - **Objects** searches the catalog. Click to preview an object. Compatible objects support rotation and half-tile placement. Bridges and ramps align to nearby banks.
 - **Select** a rectangle, then save a named blueprint or preview clearing the area. Blueprints capture marked terrain heights relative to the lowest selected tile, roads and whole objects. Bare ground is transparent. Pick a rotation and click the destination corner to preview a stamp. The library stays in this browser for this local address.
@@ -123,6 +125,24 @@ Choose **Build guide** in the editor for the last saved revision. The guide incl
 **Download ZIP**, `./terra package MAP` and `terra_package` produce the same bundle. The CLI and MCP save it under the map folder’s `exports` directory. Extract the ZIP and open `index.html` for the offline guide. It also contains plan and isometric PNGs, the PetitMaker v3 JSON, the construction data, and CSV tables for shopping, objects, roads, terrain and waterfalls. The guide uses the editable map. Extra interchange records retained only for round trips remain in the PetitMaker file.
 
 Start from the flat planet template and preserve fixed landmarks. Coordinates begin at zero in the northwest. X increases east and Y south. Read terrain rows eastward from the stated X and Y, including the first tile. For each layer raise the support tiles before adding water. Heights start at layer 1. Place surfaces and objects on the separate object grid offset by half a tile in both directions. Turns are clockwise from the editor’s default pose. Quantities describe the finished design, without inventory or price assumptions.
+
+## Complete island planning
+
+Choose **+ → Complete island** to create a cleared map and preview a plan. **Discard** keeps the empty map. **Apply** saves the island in one undo step. On an existing cleared template, use **Create → Complete island**. The generator refuses occupied maps and original terrain. Seeds vary foliage and roof colors within the chosen neighborhood.
+
+```bash
+./terra new spring --planet taffeh --arbor 17
+./terra town spring layout=riverside stage=small seed=7
+./terra analyze spring
+./terra upgrade spring stage=villa
+./terra profile spring arbor=31
+```
+
+Layouts are `village`, `riverside`, `country` and `hamlets`. The **Game requirements** button counts the square with Luca Arbor, station, player home, shop, gallery, ten neighbor sites, paved door access and load. The station path ends at buildable grass before the beach. Door access is measured on the largest connected paved network including crossings. A complete plan also checks both landmark approaches.
+
+**Island settings** updates Arbor level and resizes the player house around its front door. Starter and small houses use 5×4. Charming, bright and villa use 7×4. Existing unstaged houses keep their old footprint until upgraded. The generator rotates 4×5 cabins to 5×4. All ten sites occupy land and count toward load. At levels 1, 17, 24, 28 and 31 the active capacity is estimated at 6, 7, 8, 9 and 10. Extra sites represent future homes. One 4×6 museum site covers Ecohouse and Omni-Gallery. The 7×7 shop and 4×6 museum use planner measurements, as do the crossing rules below. Bridge decks include one more tile than the water gap. A three-tile ramp needs four terrain rows. Check clearances in the game before investing materials.
+
+**Farming & fishing** reports plots, six-plot work batches and suggested habitats. A 6×6 patch of water on one level qualifies as a pond. Layers 1–2 are lowland. Layers 3 and higher are mountain water. A three-wide patch or a waterfall landing is a design hint, with no guarantee of fish spawns. Petit Terra saves corner and progression details as extra metadata in exported maps. Other viewers may ignore them.
 
 ## Smart generation
 
@@ -185,7 +205,7 @@ for interoperability. The two fixed landmarks are separate from the 869 catalog
 entries. PetitMaker is licensed under FSL-1.1-ALv2. No models or icons are bundled.
 
 Run `python3 -m unittest discover -s tests` from the project root. Planet-dependent
-tests skip if the original planet data is unavailable.
+tests skip if the original planet data is unavailable. Run the brush geometry checks with Node 22 using `node --experimental-default-type=module tests/brush.mjs`.
 
 ## License
 

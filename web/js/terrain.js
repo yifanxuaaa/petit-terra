@@ -3,6 +3,7 @@ export const SEA = 0, SAND = 1, GRASS = 2, RIM = 4;
 export const NONE = 0, LAND = 1, WATER = 2;
 export const BED = .5, DIP = .14, SAND_TOP = -.2, SEA_LEVEL = -.55;
 export const CHUNK = 16;
+export const regionName = (x,y) => String.fromCharCode(65+y)+(x+1);
 /** Extra tiles of sea floor around the map, so the shallows fade out past its edge. */
 export const PAD = 18;
 
@@ -14,6 +15,7 @@ export class Terrain {
     this.road = digits(d.road); this.items = d.items; this.cover = this.road.slice(); this.owner = new Map();
     this.surfaces = d.surfaces ?? {};
     this.loads = d.loads ?? {};
+    this.corners = d.corners ?? {};
     for (const i of this.items) {
       for (let y = Math.floor(i.y); y < i.y + i.size[1]; y++) for (let x = Math.floor(i.x); x < i.x + i.size[0]; x++) {
         const key = this.at(x, y);
@@ -44,7 +46,7 @@ export class Terrain {
     const x = Math.floor(px), y = Math.floor(pz), a = px - x, b = pz - y;
     return (s[y * n + x] * (1 - a) + s[y * n + x + 1] * a) * (1 - b) + (s[(y + 1) * n + x] * (1 - a) + s[(y + 1) * n + x + 1] * a) * b;
   }
-  describe(px, py) {
+  describe(px, py, offset=0, step=1) {
     const x = Math.floor(px), y = Math.floor(py), ox = Math.floor(px - .5), oy = Math.floor(py - .5);
     if (!this.inside(x, y)) return 'Open sea';
     const i = this.at(x, y), z = this.zones[i];
@@ -54,10 +56,11 @@ export class Terrain {
     const o = owners && owners.findLast((item) => px >= item.x + .5 && py >= item.y + .5 &&
       px < item.x + .5 + item.size[0] && py < item.y + .5 + item.size[1]);
     const road = this.inside(ox, oy) && this.surfaces[this.at(ox, oy)];
-    const extra = o ? ` · ${o.color ? o.color + ' ' : ''}${o.catalogId ?? o.kind} at x ${o.x}, y ${o.y}` : road ? ` · ${road}` : '';
+    const extra = o ? ` · ${o.color ? o.color + ' ' : ''}${o.catalogId ?? o.kind} ${o.size.join("×")} · support ${o.measurements.support.join("×")} at x ${o.x}, y ${o.y}` : road ? ` · ${road}` : '';
     const area = [Math.floor((ox - this.origin[0]) / CHUNK), Math.floor((oy - this.origin[1]) / CHUNK)];
     const ground = what === 'sea' || what === 'beach' ? what : `layer ${this.level[i] + 1} ${what}`;
-    return `x ${x}, y ${y} · ${ground}${extra} · load ${this.loads[area.join(',')] ?? 0}/10000`;
+    const snap = v => Math.floor((v-offset)/step)*step;
+    return `x ${snap(px)}, y ${snap(py)} · ${ground}${extra} · ${regionName(...area)} · load ${this.loads[area.join(',')] ?? 0}/10000`;
   }
 
   /** Sand heights at tile corners: a gentle slope from the grass down under the sea. */

@@ -1,5 +1,5 @@
 // The 2D plan: the same map from straight above, with tile and area lines.
-import { CHUNK, SEA, WATER } from './terrain.js';
+import { CHUNK, SEA, WATER, regionName } from './terrain.js';
 import { COLOR, ROAD } from './things.js';
 
 const GREEN = ['#b7dc82', '#a3d068', '#8fc457', '#7bb648', '#69a63e', '#589636', '#498630', '#3d762b', '#336727', '#2a5822'];
@@ -30,13 +30,29 @@ export class Plan {
         if (!fall && !beach && (dx > 0 || dy > 0)) strip(s, true, 'rgba(30,50,20,.2)');
       }
     }
+    // Exposed corners are rounded by default. Square overrides leave the full tile intact.
+    for (let y=1;y<t.H-1;y++) for (let x=1;x<t.W-1;x++) {
+      if (t.isBeach(x,y) || t.isWater(x,y)) continue;
+      const bits = t.corners['land:'+t.at(x,y)] || 0;
+      for (let k=0;k<4;k++) {
+        if (bits & (1<<k)) continue;
+        const dx=k===0 || k===3 ? -1 : 1, dy=k<2 ? -1 : 1, top=t.lv(x,y);
+        if (t.solid(x+dx,y)>=top || t.solid(x,y+dy)>=top || t.solid(x+dx,y+dy)>=top) continue;
+        const r=K*.46;
+        g.save(); g.translate((x+(dx>0))*K,(y+(dy>0))*K); g.scale(-dx,-dy);
+        g.beginPath(); g.moveTo(0,0); g.lineTo(r,0); g.arc(r,r,r,-Math.PI/2,-Math.PI,true); g.closePath();
+        g.fillStyle=t.isWater(x+dx,y+dy) ? '#5cbdee' : GREEN[t.lv(x+dx,y+dy)];
+        g.fill(); g.restore();
+      }
+    }
     this.#things(g);
     this.draw();
   }
 
   #things(g) {
     const t = this.t;
-    for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) if (t.road[t.at(x, y)]) { g.fillStyle = ROAD[t.road[t.at(x, y)]]; g.fillRect((x + .5) * K, (y + .5) * K, K, K); }
+    for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) if (t.road[t.at(x, y)]) { g.fillStyle = ROAD[t.road[t.at(x, y)]]; const bits = t.corners['road:'+t.at(x,y)];
+      g.beginPath(); g.roundRect((x+.5)*K,(y+.5)*K,K,K,[1,2,4,8].map(bit=>bits & bit ? .46*K : 0)); g.fill(); }
     for (const i of t.items) {
       const [w, h] = i.size, X = (i.x + .5) * K, Y = (i.y + .5) * K, color = COLOR[i.color ?? 'green'];
       g.lineWidth = 1.5; g.strokeStyle = 'rgba(60,45,25,.65)';
@@ -78,17 +94,36 @@ export class Plan {
       for (let y = y0; y <= t.H; y += step) if (y >= 0) { g.moveTo(ox, Math.round(oy + y * s) + .5); g.lineTo(ox + t.W * s, Math.round(oy + y * s) + .5); }
       g.stroke();
     };
-    if (this.grid && s >= 7) lines(1, 0, 0, 'rgba(255,255,255,.28)');
-    if (this.grid) lines(CHUNK, t.origin[0], t.origin[1], 'rgba(255,255,255,.8)');
+    if (this.grid && s >= 7) lines(this.snap ?? 1, this.offset ?? 0, this.offset ?? 0, 'rgba(255,255,255,.28)');
+    if (this.grid) {
+      const [a,b] = t.origin.map(v=>v+.5);
+      lines(CHUNK,a,b,'rgba(255,255,255,.85)');
+      g.textAlign='left'; g.textBaseline='top'; g.font='bold 11px system-ui';
+      for(let i=0;a+i*CHUNK<t.W;i++) for(let j=0;b+j*CHUNK<t.H;j++) {
+        const X=ox+(a+i*CHUNK)*s+3, Y=oy+(b+j*CHUNK)*s+3;
+        g.fillStyle='#173d3acc'; g.fillRect(X,Y,27,16);
+        g.fillStyle='white'; g.fillText(regionName(i,j),X+3,Y+1);
+      }
+    }
     // Landmarks are drawn here, not in the picture of the map, because the pier reaches past its edge.
     g.strokeStyle = '#7d6544'; g.lineWidth = 2;
     for (const m of t.landmarks) { g.fillStyle = m.id === 'center' ? '#e6ddc8' : '#c89a63'; g.beginPath(); g.roundRect(ox + (m.x + .5) * s, oy + (m.y + .5) * s, m.width * s, m.height * s, Math.min(8, s)); g.fill(); g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#4a4634'; g.font = '600 12px ui-rounded,system-ui,sans-serif';
-    for (const m of t.landmarks) if (s > 3.5) g.fillText(m.id === 'center' ? 'Neighbor Center' : 'Harbor', ox + (m.x + .5 + m.width / 2) * s, oy + (m.y + .5 + m.height / 2) * s);
-    if (s >= 20) {
+    for (const m of t.landmarks) if (s > 3.5) g.fillText(m.id === 'center' ? (s >= 9 ? 'Square · Luca Arbor' : 'Square') : 'Harbor', ox + (m.x + .5 + m.width / 2) * s, oy + (m.y + .5 + m.height / 2) * s);
+    if (s >= 10) {
+      g.font='600 11px system-ui'; g.textAlign='center'; g.textBaseline='middle';
+      const labels={home:'Home',shop:'Shop',gallery:'Museum'};
+      for(const i of t.items) if (labels[i.kind]) {
+        const label=labels[i.kind], w=g.measureText(label).width+10;
+        const x=ox+(i.x+.5+i.size[0]/2)*s, y=oy+(i.y+.5+i.size[1]/2)*s;
+        g.fillStyle='#163b38d9'; g.beginPath(); g.roundRect(x-w/2,y-9,w,18,6); g.fill();
+        g.fillStyle='white'; g.fillText(label,x,y);
+      }
+    }
+    if (s >= 20 && !this.offset) {
       g.fillStyle = 'rgba(30,50,20,.6)'; g.font = `${Math.min(14, s * .45)}px system-ui`;
       const [a, b] = this.toMap(0, 0), [c, d] = this.toMap(innerWidth, innerHeight);
-      for (let y = Math.max(0, b | 0); y < Math.min(t.H, d); y++) for (let x = Math.max(0, a | 0); x < Math.min(t.W, c); x++) if (!t.isBeach(x, y)) g.fillText(t.lv(x, y) + 1, ox + (x + .5) * s, oy + (y + .5) * s);
+      for (let y = Math.max(0, b | 0); y < Math.min(t.H, d); y++) for (let x = Math.max(0, a | 0); x < Math.min(t.W, c); x++) if (!t.isBeach(x,y) && !t.owner.has(t.at(x,y))) g.fillText(t.lv(x, y) + 1, ox + (x + .5) * s, oy + (y + .5) * s);
     }
     this.overlay?.();
   }

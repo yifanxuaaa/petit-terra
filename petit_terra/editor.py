@@ -5,11 +5,14 @@ from .world import LAND, WATER, TerraError
 
 def changed_layers(w, before):
     """Check the final diff, including automatic support, road and crossing edits."""
-    kinds, heights, roads, items = before
+    kinds, heights, roads, items, corners, _ = before
     layers = set()
     for i, h in enumerate(w.level):
         if h != heights[i] or kinds[i] != w.kind[i] or roads[i] != w.road[i]:
             layers.update(range(min(h, heights[i])+1, max(h, heights[i])+2))
+    for key in corners.keys() | w.corners.keys():
+        if corners.get(key) != w.corners.get(key):
+            layers.add(w.level[int(key.split(":")[1])]+1)
     old = {i["id"]: i for i in items}
     new = {i["id"]: i for i in w.items}
     for key in old.keys() | new.keys():
@@ -41,10 +44,16 @@ def capture(w, rect):
         u, v, width, height = things.body(i)
         if x <= u and y <= v and u+width <= x+a and v+height <= y+b:
             objects.append(dict(item=i["kind"], x=u-x, y=v-y, turn=i["turn"],
-                                color=i.get("color"), span=i.get("span")))
+                                color=i.get("color"), span=i.get("span"), stage=i.get("stage")))
     if not (objects or paving or terrain):
         raise TerraError("Select some terrain, paving or whole objects first.")
-    return dict(version=1, size=[a, b], terrain=terrain, roads=paving, objects=objects)
+    corners = []
+    for key, bits in w.corners.items():
+        target, index = key.split(":")
+        u, v = int(index)%w.width-x, int(index)//w.width-y
+        if 0 <= u < a and 0 <= v < b:
+            corners.append([target, u, v, bits])
+    return dict(version=1, size=[a, b], terrain=terrain, roads=paving, objects=objects, corners=corners)
 
 
 def paste(w, op, pen):
@@ -88,6 +97,14 @@ def paste(w, op, pen):
             raise TerraError(f"Cannot place road at ({p},{q}).")
         w.road[q*w.width+p] = things.ROADS[style]
         pen.changed.add((p, q))
+    for target, u, v, bits in stamp.get("corners", []):
+        p, q = rotate(u, v)
+        if (target not in ("land", "road") or type(p) is not int or type(q) is not int
+                or not w.can_edit(p,q) or (target == "road" and not w.road[q*w.width+p])):
+            raise TerraError("Invalid corner in blueprint.")
+        bits = planning.integer(bits, "corners", 1, 15)
+        w.corners[f"{target}:{q*w.width+p}"] = ((bits << turn) | (bits >> (4-turn))) & 15
+        pen.changed.add((p,q))
     placer = things.Placer(w)
     for obj in stamp["objects"]:
         name, span = obj["item"], obj.get("span")
@@ -99,10 +116,13 @@ def paste(w, op, pen):
         elif span is not None:
             raise TerraError("Only bridges take a span.")
         old = things.parse_turn(obj.get("turn", 0))
-        size = things.size(dict(kind=name, span=span, turn=old))
+        stage = obj.get("stage")
+        if stage is not None and (not isinstance(stage, str) or stage not in things.STAGES):
+            raise TerraError("Invalid home stage.")
+        size = things.size(dict(kind=name, span=span, turn=old, stage=stage))
         p, q = rotate(obj["x"], obj["y"], *size)
         orientation = (old+turn) % 4 if k.rotate or k.family == "span" else 0
-        reason = placer.add(name, p, q, orientation, obj.get("color"), span)
+        reason = placer.add(name, p, q, orientation, obj.get("color"), span, stage)
         if reason:
             raise TerraError(f"{name} at ({p},{q}): {reason}")
         placed = w.items[-1]

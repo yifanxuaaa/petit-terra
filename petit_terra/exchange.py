@@ -157,14 +157,18 @@ def _object(record, index, w, footprints):
         item.update(turn=1 if rotation % 180 == 0 else 0, span=length-1)
     if cat == "ramp":
         item["turn"] = (-rotation // 90) % 4
-    _resize(item, footprints.get(cid, EARLIER.get(cid)), w)
     native = record.get("petitTerra")
+    staged = cid == things.ALIASES["home"] and isinstance(native, dict) and native.get("stage") in things.STAGES
+    if not staged:
+        _resize(item, footprints.get(cid, EARLIER.get(cid)), w)
     if isinstance(native, dict):
         alias = native.get("kind")
         if things.ALIASES.get(alias) == cid or (alias == "house" and cid in things.CABINS):
             item["kind"] = alias
             if things.ALIASES[alias] != cid:
                 item["catalog"] = cid
+        if staged:
+            item["stage"] = native["stage"]
         if native.get("color") in things.COLORS:
             item["color"] = native["color"]
         if cat == "bridge" and native.get("turn") == item["turn"] + 2:
@@ -196,6 +200,14 @@ def read(name, file):
             raise TerraError("Expected a built-in planet or a matching embedded custom planet.")
         if not isinstance(d.get("metadata", {}), dict):
             raise TerraError("Expected map metadata to be an object.")
+        prefs = d.get("metadata", {}).get("petitTerra", {})
+        arbor = prefs.get("arbor")
+        if type(arbor) is int and 1 <= arbor <= 40:
+            w.arbor = arbor
+        for key, value in prefs.get("corners", {}).items():
+            target, idx = key.split(":")
+            if target in ("land", "road") and 0 <= int(idx) < w.width*w.height and type(value) is int and 1 <= value <= 15:
+                w.corners[f"{target}:{int(idx)}"] = value
         w.name = name
         w.kind, w.level = store.read_petitmaker(d["cells"], w.width*w.height)
         records = d.get("objects", [])
@@ -230,7 +242,7 @@ def _records(w):
     for i in w.items:
         cid, turn = things.catalog_id(i), i["turn"]
         record = dict(catalogId=cid, x=i["x"], y=i["y"], rotation=90*turn, elevation=things.elevation(w, i))
-        native = {k: i[k] for k in ("kind", "color") if k in i and (k == "color" or i["kind"] in things.ALIASES)}
+        native = {k: i[k] for k in ("kind", "color", "stage") if k in i and (k != "kind" or i["kind"] in things.ALIASES)}
         category = things.kind_for(i).category
         if category == "bridge":
             record.update(rotation=0 if turn % 2 else 90, spanLength=i.get("span", 3)+1)
@@ -268,6 +280,9 @@ def document(w):
             current = pending.pop(key)
             if key.startswith("r") and current["elevation"] != old.get("elevation", 0):
                 old = dict(old, elevation=current["elevation"])
+            if current["catalogId"] == things.ALIASES["home"] and current.get("petitTerra", {}).get("stage"):
+                old = dict(old, x=current["x"], y=current["y"],
+                           petitTerra={**old.get("petitTerra", {}), **current["petitTerra"]})
             if key.startswith("i") and old["catalogId"] in EARLIER:
                 old = dict(old, x=current["x"], y=current["y"])
             records.append(old)
@@ -287,11 +302,16 @@ def document(w):
         cid = obj["catalogId"]
         k = things.CATALOG[cid]
         footprints[cid] = [k.w, k.h]
+    for item in w.items:
+        if item.get("stage"):
+            footprints[things.catalog_id(item)] = [things.STAGES[item["stage"]], 4]
     if footprints:
         d["footprints"] = footprints
     d["objects"] = records
     stamp = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     d["metadata"] = dict(original.get("metadata") or {}, savedAt=stamp)
+    if w.corners or w.arbor is not None or "petitTerra" in d["metadata"]:
+        d["metadata"]["petitTerra"] = dict(corners=w.corners, arbor=w.arbor)
     return d
 
 

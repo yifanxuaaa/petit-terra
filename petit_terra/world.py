@@ -43,6 +43,7 @@ class World:
     road: list[int] = field(default_factory=list)
     items: list[dict] = field(default_factory=list)
     arbor: int | None = None
+    corners: dict = field(default_factory=dict)
     source: dict = field(default_factory=dict, repr=False)
 
     def __post_init__(self):
@@ -104,11 +105,12 @@ class World:
         return True
 
     def snapshot(self):
-        return self.kind[:], self.level[:], self.road[:], [dict(i) for i in self.items]
+        return self.kind[:], self.level[:], self.road[:], [dict(i) for i in self.items], dict(self.corners), self.arbor
 
     def restore(self, snap):
         self.kind, self.level, self.road = snap[0][:], snap[1][:], snap[2][:]
         self.items = [dict(i) for i in snap[3]]
+        self.corners, self.arbor = dict(snap[4]), snap[5]
         self.refresh()
 
     # Rules -------------------------------------------------------------------------------

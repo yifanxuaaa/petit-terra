@@ -24,11 +24,39 @@
   <div id="fields"></div><p id="hint"></p>
 </section>
 <div id="right" class="panel row">
+  <button id="progress" aria-label="Game requirements" title="Game requirements" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6l2 2 4-5m3 3h9M3 15l2 2 4-5m3 3h9"/></svg><span id="total">0 / 8</span></button>
   <a id="guide" target="_blank" rel="noopener" title="Construction sheets and ZIP" aria-label="Construction guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15M5 9l4 .5M5 13l4 .5m6-4 4-.5m-4 4.5 4-.5"/></svg><span>Build guide</span></a>
   <button id="home" title="Fit map" aria-label="Fit map"></button>
   <button id="stack" aria-expanded="false" title="Layers and load" aria-label="Layers and load"></button>
   <button id="display" aria-expanded="false" title="View settings" aria-label="View settings"></button>
 </div>
+<dialog id="newIsland">
+  <form id="islandForm">
+    <div class="row"><h2>New island</h2><button type="button" class="close" aria-label="Cancel new island">×</button></div>
+    <label>Name<input required id="islandName" maxlength="64" placeholder="My island" autocomplete="off"></label>
+    <label>Planet<select id="planet"><option value="hexia">Hexia · 禾夏</option><option value="taffeh">Taffeh · 塔法</option><option value="island">Synthetic demo</option></select></label>
+    <label>Start with<select id="start"><option value="town">Complete island</option><option value="original">Original terrain</option><option value="flat">Cleared terrain</option></select></label>
+    <label>Mode<select id="newMode"><option value="game">Game</option><option value="creative">Creative</option></select></label>
+    <label>Arbor level<input type="number" id="newLevel" min="1" max="40" required value="31"></label>
+    <label>Neighborhood<select id="newLayout"></select></label>
+    <label>Player house<select id="newStage"></select></label>
+    <p id="newHelp"></p><p id="newError" role="alert"></p>
+    <button class="primary" id="confirmNew">Create island</button>
+  </form>
+</dialog>
+<aside id="goals" class="panel card" hidden>
+  <div class="row"><h2>Game requirements</h2><button class="close" aria-label="Close requirements">×</button></div>
+  <div id="mapInfo"></div>
+  <div id="checklist"></div>
+  <p id="capacity"></p>
+  <details><summary>Farming &amp; fishing</summary><p id="advice"></p></details>
+  <details><summary>Island settings</summary>
+    <form id="profile"><label>Mode<select id="profileMode"><option value="game">Game</option><option value="creative">Creative</option></select></label>
+    <label>Arbor level<input type="number" id="profileLevel" min="1" max="40" required></label>
+    <label>Player house<select id="upgrade"></select></label>
+    <button class="primary">Update settings</button></form>
+  </details>
+</aside>
 <aside class="panel card" id="layers" hidden>
   <div class="row"><h2>Layers</h2><button class="close" aria-label="Close layers">×</button></div>
   <label>View up to layer<select id="ceiling"></select></label>
@@ -40,7 +68,7 @@
  <label>Camera<select id="cameraMode"><option value="orbit">Perspective</option><option value="ortho">Orthographic</option><option value="walk">Walk</option></select></label>
  <label>Time of day<output id="clock"></output></label>
  <input aria-label="Time of day" id="time" type="range" min="0" max="23.75" step=".25" value="10">
- <label>Tile grid<input id="grid" type="checkbox"></label>
+ <label>Tile grid · G<input id="grid" type="checkbox"></label>
  <label>Curved horizon<input id="curve" type="checkbox" checked></label>
 </aside>
 <div id="walker" class="panel row" hidden>

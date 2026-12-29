@@ -119,6 +119,21 @@ function buildRoads(t) {
     const kind = at(x, y);
     if (!kind) continue;
     const h = t.lv(x, y) + .025, base = rgb(ROAD[kind]), low = mix(base, rgb('#5d4630'), .32), X = x + .5, Z = y + .5;
+    const bits = t.corners['road:'+t.at(x,y)];
+    if (bits) {
+      const point = (u,v) => m.v(X+u,h,Z+v,...up,base);
+      const center = point(.5,.5), edge = [];
+      for (let i=0;i<4;i++) {
+        const u = +(i===1 || i===2), v = +(i>=2);
+        if (!(bits & (1<<i))) { edge.push(point(u,v)); continue; }
+        for (let j=0;j<=6;j++) {
+          const angle = Math.PI+(i+j/6)*Math.PI/2;
+          edge.push(point(.46+.08*u+.46*Math.cos(angle),.46+.08*v+.46*Math.sin(angle)));
+        }
+      }
+      edge.forEach((p,i)=>m.tri(center,p,edge[(i+1)%edge.length]));
+      continue;
+    }
     quad(X, Z, X + 1, Z + 1, h, kind === 1 ? base.map((v) => v * (.985 + noise(x, y) * .03)) : low);
     if (kind === 1) for (let k = 0; k < 3; k++) { const a = noise(x + k, y * 3), b = noise(y + k * 5, x), s = .05 + .07 * noise(x * k, y); quad(X + a * .85, Z + b * .85, X + a * .85 + s, Z + b * .85 + s, h + .006, mix(base, low, .45)); }
     if (kind === 2) for (let r = 0; r < 4; r++) for (let k = -1; k < 2; k++) { const a = Math.max(0, k * .5 + (r % 2) * .25), b = Math.min(1, k * .5 + (r % 2) * .25 + .46); if (b - a > .05) quad(X + a + .02, Z + r * .25 + .02, X + b, Z + r * .25 + .23, h + .012, base.map((v) => v * (.88 + noise(x * 4 + k, y * 4 + r) * .26))); }

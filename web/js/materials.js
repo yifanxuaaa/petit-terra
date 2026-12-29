@@ -6,7 +6,7 @@ import { PAD } from './terrain.js';
 export const shared = {
   uTime: { value: 0 }, uFocus: { value: new THREE.Vector2() }, uBend: { value: .0011 },
   uNight: {value:0}, uContact: {value:null}, uOrigin: {value:new THREE.Vector2()},
-  uHeights: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uGrid: { value: 0 },
+  uHeights: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uGrid: { value: 0 }, uSnap: { value: 1 }, uOffset: { value: 0 },
   uSun: { value: new THREE.Vector3(.4, .8, .3) }, uSunColor: { value: new THREE.Color('#fff') }, uSky: { value: new THREE.Color('#bfe3f5') },
 };
 export const TALL = 14, LOW = 3;
@@ -48,7 +48,7 @@ export function dress(mat, { ground = false, wind = 0, occlude = true, upright =
     Object.assign(s.uniforms, shared);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime, uBend; uniform vec2 uFocus; varying vec3 vW;')
       .replace('#include <project_vertex>', BEND.replace('WIND', wind ? `float lift = max(0., position.y) * ${wind.toFixed(3)}; bent.xz += lift * vec2(sin(uTime * 1.7 + vW.x * .6 + vW.z * .3), cos(uTime * 1.3 + vW.z * .5)) ;` : ''));
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uHeights, uContact; uniform vec2 uSize, uOrigin; uniform float uGrid, uNight; varying vec3 vW;\n${NOISE}${OCCLUSION}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uHeights, uContact; uniform vec2 uSize, uOrigin; uniform float uGrid, uNight, uSnap, uOffset; varying vec3 vW;\n${NOISE}${OCCLUSION}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         ${ground ? `
         float broad = fbm(vW.xz * .11), fine = vnoise(vW.xz * 2.3), speck = vnoise(vW.xz * 9. + vW.y * 7.);
@@ -59,7 +59,7 @@ export function dress(mat, { ground = false, wind = 0, occlude = true, upright =
         diffuseColor.rgb += vec3(1.7,.68,.1)*uNight*shade.g;
         float stone = 1.-smoothstep(.01,.1,abs(fract(vW.y)-.5));
         diffuseColor.rgb *= 1.-stone*(.14*fbm(vec2(vW.x+vW.z,vW.y*4.))+.1*(1.-smoothstep(.01,.1,fract(vW.y+broad*.19))));
-        vec2 cell = abs(fract(vW.xz) - .5), area = abs(fract((vW.xz - uOrigin) / 16.) - .5);
+        vec2 cell = abs(fract((vW.xz-uOffset)/uSnap) - .5), area = abs(fract((vW.xz - uOrigin - .5) / 16.) - .5);
         float fw = max(fwidth(vW.x), fwidth(vW.z));
         float line = smoothstep(.5 - .02 - fw, .5 - fw * .3, max(cell.x, cell.y)) * smoothstep(.4, .08, fw);
         float thick = smoothstep(.5 - (.05 + fw) / 16., .5 - fw * .3 / 16., max(area.x, area.y));

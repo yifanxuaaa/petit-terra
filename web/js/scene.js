@@ -95,7 +95,7 @@ export class Planet {
   #changed(old, cx, cy) {
     const t = this.t;
     for (let y = Math.max(0, cy * CHUNK - 1); y < Math.min(t.H, (cy + 1) * CHUNK + 1); y++)
-      for (let x = Math.max(0, cx * CHUNK - 1); x < Math.min(t.W, (cx + 1) * CHUNK + 1); x++) { const i = t.at(x, y); if (old.kind[i] !== t.kind[i] || old.level[i] !== t.level[i] || old.cover[i] !== t.cover[i]) return true; }
+      for (let x = Math.max(0, cx * CHUNK - 1); x < Math.min(t.W, (cx + 1) * CHUNK + 1); x++) { const i = t.at(x, y); if (old.kind[i] !== t.kind[i] || old.level[i] !== t.level[i] || old.cover[i] !== t.cover[i] || old.corners['land:'+i] !== t.corners['land:'+i]) return true; }
     return false;
   }
 

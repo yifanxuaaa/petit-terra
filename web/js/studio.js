@@ -1,3 +1,4 @@
+import { newIsland, checklist } from './island.js';
 import { $, toolbar, configure } from './tools.js';
 import { bounds, stroke, mask, heatmap, section } from './brush.js';
 
@@ -20,9 +21,9 @@ export class Studio {
     }).catch(() => this.notice('Could not load the object catalog.'));
     toolbar(id => this.choose(id));
     this.choose('Pan');
-    for (const [id, card] of [['stack','layers'],['display','options']]) {
+    for (const [id, card] of [['stack','layers'],['display','options'],['progress','goals']]) {
       $(id).onclick = () => {
-        if (id === 'stack' && !this.raw) return;
+        if (id !== 'display' && !this.raw) return;
         const open = $(card).hidden;
         this.closePanels();
         if (open && innerWidth <= 560) this.choose('Pan');
@@ -35,10 +36,7 @@ export class Studio {
     $('fold').onclick = () => this.fold(!$('settings').classList.contains('folded'));
     $('ceiling').onchange = () => this.draw();
     $('heat').onchange = () => { if ($('heat').checked) view.setView(true); this.overlay(); };
-    $('create').onclick = () => {
-      const map = prompt('New island name');
-      if (map) this.request('create', {map});
-    };
+    newIsland(this);
     for (const id of ['undo','redo']) $(id).onclick = () => this.request(id);
     $('cancel').onclick = () => this.discard();
     $('apply').onclick = () => this.request('apply', {ops:this.pending});
@@ -53,12 +51,14 @@ export class Studio {
     };
     for (const c of [$('view2d'), $('view3d')]) this.bind(c);
     addEventListener('keydown', e => {
+      if ($('newIsland').open) return;
       if (e.key === 'Escape') {
         if (this.drag) this.resetPointer();
         else if (this.pending) this.discard();
         else { this.choose('Pan'); this.closePanels(); }
       }
       if (e.target.matches('input, select, textarea')) return;
+      if (e.code === 'KeyG' && !e.repeat && !e.ctrlKey && !e.metaKey) $('grid').click();
       if (e.code === 'Space' && this.tool !== 'Pan') { this.pan = true; e.preventDefault(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault(); $(e.shiftKey ? 'redo' : 'undo').click();
@@ -77,8 +77,8 @@ export class Studio {
   }
 
   closePanels() {
-    for (const id of ['layers','options']) $(id).hidden = true;
-    for (const id of ['stack','display']) $(id).setAttribute('aria-expanded', false);
+    for (const id of ['layers','options','goals']) $(id).hidden = true;
+    for (const id of ['stack','display','progress']) $(id).setAttribute('aria-expanded', false);
   }
 
   fold(folded) {
@@ -107,7 +107,9 @@ export class Studio {
         new Option(i ? data.maxLayer-i : 'All', data.maxLayer-i)));
       this.choose('Pan');
     }
+    const modeChanged = this.raw?.arbor !== data.arbor;
     this.raw = data;
+    if (modeChanged) configure(this);
     $('guide').href = '/guide/'+encodeURIComponent(data.name)+'?revision='+data.revision;
     this.pending = this.preview = null;
     this.draw();
@@ -116,7 +118,7 @@ export class Studio {
   buttons() {
     const blocked = this.occupied;
     $('review').hidden = !this.pending;
-    for (const id of ['maps','create','locks','tools','fields','guide']) $(id).inert = blocked;
+    for (const id of ['maps','create','locks','tools','fields','guide','profile']) $(id).inert = blocked;
     for (const id of ['apply','variant','cancel','choices']) $(id).disabled = !!this.busy;
     $('undo').disabled = blocked || !this.raw?.undo;
     $('redo').disabled = blocked || !this.raw?.redo;
@@ -128,6 +130,7 @@ export class Studio {
     const data = this.preview || this.raw;
     if (!data) return;
     this.view.render(section(data, +$('ceiling').value));
+    checklist(data);
     const a = data.analysis, locks = data.lockedLayers;
     $('report').innerText = (a.buildings-a.disconnected.length)+' / '+a.buildings+' entrances on main path\n'+
       a.networks+' road network'+(a.networks===1 ? '' : 's')+' · '+a.roadCells+' tiles\nPeak load '+a.peakLoad+' / 10,000';
@@ -158,6 +161,7 @@ export class Studio {
       if (action === 'capture') return data;
       if (action === 'create') {
         await this.view.open(data.name);
+        return this.raw?.name === data.name;
       } else if (action === 'preview') {
         if (!this.pending) {
           this.choices.clear();
@@ -186,6 +190,7 @@ export class Studio {
         if (data.changed === false || data.notes?.some(n => n.includes('skipped'))) this.notice(data.notes.join(' '));
       }
     } catch (error) {
+      if (action === 'create') { $('newError').textContent = error.message; return false; }
       if (error.message.includes('map changed')) { this.pending = this.preview = null; this.draw(); }
       this.notice(error.message);
     } finally {
@@ -224,6 +229,10 @@ export class Studio {
   }
 
   generate(rect, start, end) {
+    if (this.generator === 'town') {
+      if (!$('seed').value || !$('seed').reportValidity()) return;
+      return this.request('preview',{ops:[{op:'town',layout:$('layout').value,stage:$('stage').value,seed:+$('seed').value}]});
+    }
     const op = {op:this.generator, ...(['route','river'].includes(this.generator) ? {start,end} : {rect})};
     for (const id of ['seed','density','width','houses','meander','top']) {
       const field = $(id);
@@ -241,11 +250,21 @@ export class Studio {
     return ['Objects','Road','Erase'].includes(this.tool) || (this.tool === 'Create' && this.generator === 'route') ? .5 : 0;
   }
 
+  syncGrid() {
+    const half = this.tool === 'Objects' && this.item?.half && $('half')?.checked;
+    this.view.grid(this.offset,half ? .5 : 1);
+  }
+
   at(e) {
     const pos = this.view.point(e.clientX,e.clientY);
     if (!pos) return;
-    const step = this.tool === 'Objects' && this.item?.half && $('half').checked ? 2 : 1;
-    const p = pos.map(v => Math.floor((v-this.offset)*step)/step);
+    const step = this.view.plan.snap;
+    const even = brush.includes(this.tool) && +$('size').value === 2 && ['paint','line'].includes($('shape').value);
+    const p = pos.map(v => even ? Math.round(v-this.offset) : Math.floor((v-this.offset)/step)*step);
+    if (brush.includes(this.tool) && $('shape').value === 'corner') {
+      const east = pos[0]-this.offset-p[0] >= .5, south = pos[1]-this.offset-p[1] >= .5;
+      this.corner = south ? (east ? 2 : 3) : (east ? 1 : 0);
+    }
     if (this.view.plan.t.inside(...p)) return p;
   }
 
@@ -257,6 +276,7 @@ export class Studio {
 
   bind(canvas) {
     canvas.addEventListener('pointerdown', e => {
+      if (this.tool === 'Create' && this.generator === 'town') return;
       if (this.tool === 'Pan' || e.button !== 0 || this.pan || this.pending) return;
       e.stopImmediatePropagation(); e.preventDefault();
       if (this.occupied || !this.raw) return;
@@ -304,8 +324,14 @@ export class Studio {
     else if (tool === 'Objects') {
       if (!this.item) return;
       op = {op:'place', item:this.item.id, at};
+      if (this.item.id === 'building-myhouse') op.stage = $('stage').value;
+      if (this.item.category === 'bridge' && +$('span').value) op.span = +$('span').value;
       if (!$('turn').disabled) op.turn = +$('turn').value;
     } else {
+      if ($('shape').value === 'corner') {
+        op = {op:'corner',at,corner:this.corner,target:tool==='Road'?'road':'land'};
+        return this.request(preview?'preview':'apply',{ops:[op]});
+      }
       const name = {Land:$('mode')?.value,Water:'water',Road:'road',Erase:'remove'}[tool];
       op = {op:name, mask:mask(this.cells(points),this.raw.width)};
       if (name === 'fill') op.layer = +$('layer').value;
@@ -335,13 +361,16 @@ export class Studio {
     }
     if (this.rect && ['Create','Select'].includes(this.tool) && !this.drag) box(...this.rect);
     const points = this.drag?.points ?? (this.cursor && [this.cursor]);
-    if (!points || this.tool === 'Pan') return;
+    if (!points || this.tool === 'Pan' || (this.tool === 'Create' && this.generator === 'town')) return;
     const [x,y] = points.at(-1), d = this.offset;
     if (brush.includes(this.tool)) {
+      if ($('shape').value === 'corner') {
+        return box(x+d+([1,2].includes(this.corner) ? .5 : 0),y+d+(this.corner>=2 ? .5 : 0),.5,.5);
+      }
       const cells = this.cells(points);
       for (const i of cells) box(i%t.W+d, Math.floor(i/t.W)+d, 1, 1, cells.size <= 9);
     } else if (this.tool === 'Objects' || this.pasting) {
-      const size = this.pasting ? this.library[this.index].data.size : this.item?.size;
+      const size = this.pasting ? this.library[this.index].data.size : this.itemSize;
       if (size) box(x+d,y+d,...(+$('turn').value%2 && !$('turn').disabled ? [...size].reverse() : size));
     } else if (this.tool === 'Create' && ['route','river'].includes(this.generator)) {
       g.beginPath();

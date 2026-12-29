@@ -62,7 +62,7 @@ def plan(project):
               for h in range(max(w.level, default=0)+1)]
     digits = lambda seq: "".join(map(str, seq))
     return dict(name=w.name, revision=project.revision, planet=w.planet, width=w.width, height=w.height,
-                origin=w.chunk_origin, marks=w.landmarks, zones=digits(w.zones), levels=digits(w.level),
+                origin=w.chunk_origin, corners=w.corners, arbor=w.arbor, marks=w.landmarks, zones=digits(w.zones), levels=digits(w.level),
                 kinds=digits(w.kind), layers=layers, falls=w.falls(), roads=roads, items=placements,
                 shopping=[[*k, n] for k, n in sorted(counts.items(), key=lambda pair: str(pair[0]))],
                 columns=dict(items=PLACEMENT, roads=PAVING, shopping=SHOPPING),

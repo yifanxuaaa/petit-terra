@@ -54,7 +54,8 @@ export function buildLand(t, x0, y0, x1, y1) {
     const water = t.isWater(x, y), top = t.solid(x, y);
     const near = { n: t.solid(x, y - 1), e: t.solid(x + 1, y), s: t.solid(x, y + 1), w: t.solid(x - 1, y) };
     const green = water ? null : GREENS[t.lv(x, y)];
-    const cut = CORNERS.map(([cx, cz, a, b]) => {
+    const cut = CORNERS.map(([cx, cz, a, b], corner) => {
+      if (t.corners['land:'+t.at(x,y)] & (1 << corner)) return null;
       const dx = cx * 2 - 1, dz = cz * 2 - 1, d = t.solid(x + dx, y + dz);
       if (water || near[a] >= top || near[b] >= top || d >= top) return null;
       const m = Math.max(near[a], near[b], d);

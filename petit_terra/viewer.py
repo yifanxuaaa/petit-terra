@@ -22,7 +22,7 @@ def payload(name, project=None):
     digits = lambda values: "".join(map(str, values))
     return {"revision": project.revision, "lockedLayers": sorted(project.locks),
             "undo": len(project.undo_stack), "redo": len(project.redo_stack),
-            "analysis": planning.analyze(w),
+            "analysis": planning.analyze(w), "arbor": w.arbor, "corners": w.corners,
             "name": w.name, "stamp": stamp, "planet": w.planet, "width": w.width, "height": w.height, "maxLayer": w.max_layer,
             "chunkOrigin": w.chunk_origin, "landmarks": w.landmarks, "zones": digits(w.zones),
             "kind": digits(w.kind), "level": digits(w.level),
@@ -30,13 +30,14 @@ def payload(name, project=None):
             "surfaces": {index: things.ROAD_IDS[code] for index, code in enumerate(w.road) if code},
             "loads": {f"{x},{y}": round(load, 2) for (x, y), load in things.loads(w).items()},
             "items": [{**i, "kind": things.model(i), "catalogId": things.catalog_id(i),
-                       "size": things.size(i), "base": things.elevation(w, i)} for i in w.items]}
+                       "measurements": things.measurements(i), "size": things.size(i), "base": things.elevation(w, i)} for i in w.items]}
 
 
 def edit(data):
     name, action = data.get("map"), data.get("action")
     if action == "create":
-        return payload(name, store.Project.create(name, "island"))
+        return payload(name, store.Project.create(name, data.get("planet", "island"), data.get("start", "flat"),
+                                                  arbor=data.get("arbor")))
     project = store.Project.open(name)
     if data.get("revision") != project.revision:
         raise TerraError("This map changed. Reload the current map before editing.")
@@ -110,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, construction.guide(construction.plan(project)), "text/html; charset=utf-8")
                 return self.reply(200, construction.package(project), "application/zip", name+"-construction.zip")
             if path == "/api/catalog":
-                return self.data([dict(id=cid, category=k.category, size=[k.w, k.h], load=k.load,
+                return self.data([dict(id=cid, category=k.category, size=[k.w, 4 if k.category == "bridge" else k.h], load=k.load,
                                        rotate=k.rotate, half="halfStep" in k.traits)
                                   for cid, k in catalog.CATALOG.items() if cid != "path-farmland-crop"])
             if path == "/api/maps":

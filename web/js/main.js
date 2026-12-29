@@ -214,7 +214,12 @@ function project(x,y) {
   return [(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2];
 }
 
-const studio = new Studio({say, render, open:openMap, setView, project, plan,
+const studio = new Studio({say, render,
+  grid(offset, step) {
+    plan.offset = shared.uOffset.value = offset;
+    plan.snap = shared.uSnap.value = step;
+    plan.draw();
+  }, open:openMap, setView, project, plan,
   point:(x,y)=>flat ? plan.toMap(x,y) : pick(x,y)});
 plan.overlay = () => studio.overlay();
 $('maps').onchange = (e) => openMap(e.target.value);
@@ -229,7 +234,7 @@ $('time').oninput = (e) => {
   $('clock').textContent = `${h | 0}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
   sky?.setHour(h); redrawShadows = true;
 };
-const point = (x, y) => { if (terrain && !walker.active) { const at = flat ? plan.toMap(x, y) : pick(x, y); $('where').textContent = at ? terrain.describe(at[0], at[1]) : 'Sky'; } };
+const point = (x, y) => { if (terrain && !walker.active) { const at = flat ? plan.toMap(x, y) : pick(x, y); $('where').textContent = at ? terrain.describe(at[0], at[1], plan.offset, plan.snap) : 'Sky'; } };
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons) point(e.clientX, e.clientY); });
 const sheet = $('view2d'), held = new Map();
 sheet.addEventListener('pointerdown', (e) => { sheet.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); });
@@ -255,6 +260,7 @@ try {
   if (!names.length) say('Choose + to create your first island.');
   else await openMap(names.includes(asked) ? asked : names[0]);
   if (terrain) {
+    if (query.get('goals')==='1') $('progress').click();
     const view=(query.get('focus') ?? '').split(',').map(Number);
     if (view.length===3 && view.every(Number.isFinite) && terrain.inside(view[0],view[1])) {
       const [x,z,d]=view;

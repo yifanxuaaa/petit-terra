@@ -142,8 +142,8 @@ def freeze(w) -> dict:
 
 
 def freeze_snapshot(snapshot):
-    kind, level, road, items = snapshot
-    return {"terrain": pack_terrain(kind, level), "road": pack(road), "items": items}
+    kind, level, road, items, corners, arbor = snapshot
+    return {"terrain": pack_terrain(kind, level), "road": pack(road), "items": items, "corners": corners, "arbor": arbor}
 
 
 def upgrade_items(w):
@@ -167,6 +167,8 @@ def thaw(w, state):
     w.kind, w.level = unpack_terrain(state["terrain"], size)
     w.road = [int(r) for r in unpack(state["road"], size)] if state.get("road") else [0] * size
     w.items = [dict(i) for i in state.get("items", [])]
+    w.corners = dict(state.get("corners", {}))
+    w.arbor = state.get("arbor", w.arbor)
     if state.get("legacy"):
         upgrade_items(w)
     else:
@@ -251,6 +253,7 @@ class Project:
                   d["landmarks"], tuple(d["chunk_origin"]), d["max_layer"], [int(r) for r in unpack(d["road"], n)] if d.get("road") else [], d.get("items", []))
         w.source = d.get("source", {})
         w.arbor = d.get("arbor")
+        w.corners = d.get("corners", {})
         if d.get("version", 1) == 1:
             upgrade_items(w)
             for state in d["undo"] + d["redo"]:
@@ -267,7 +270,7 @@ class Project:
         w = self.world
         path = map_path(w.name)
         data = json.dumps({
-            "revision": uuid4().hex, "lockedLayers": sorted(self.locks), "source": w.source, "arbor": w.arbor,
+            "revision": uuid4().hex, "lockedLayers": sorted(self.locks), "source": w.source,
             "format": "petit-terra.map", "version": 2, "name": w.name, "planet": w.planet, "width": w.width, "height": w.height,
             "max_layer": w.max_layer, "chunk_origin": w.chunk_origin, "landmarks": w.landmarks, "zones": pack(w.zones),
             **freeze(w), "undo": self.undo_stack[-UNDO_LIMIT:], "redo": self.redo_stack}, indent=1)
