@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petit Terra</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view3d" aria-label="3D view of the planet"></canvas>
+<canvas id="view2d" aria-label="2D plan of the planet" hidden></canvas>
+<header>
+  <label>Map <select id="maps"></select></label>
+  <div class="switch" role="group" aria-label="View">
+    <button id="to2d" aria-pressed="false">2D</button><button id="to3d" aria-pressed="true">3D</button>
+  </div>
+</header>
+<aside>
+  <label>Time of day <input id="time" type="range" min="6" max="20" step="0.25" value="10"><output id="clock">10:00</output></label>
+  <label><input id="grid" type="checkbox"> Show tile grid</label>
+  <label><input id="curve" type="checkbox" checked> Curved horizon</label>
+  <button id="home">Reset view</button>
+</aside>
+<p id="where" aria-live="off">Point at the land to see its tile and layer</p>
+<p id="note" role="status" hidden></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

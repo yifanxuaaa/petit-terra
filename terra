@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs terra from any folder without installing anything.
+here=$(cd "$(dirname "$0")" && pwd)
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m petit_terra "$@"
