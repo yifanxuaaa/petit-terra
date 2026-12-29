@@ -3,6 +3,7 @@ export const SEA = 0, SAND = 1, GRASS = 2, RIM = 4;
 export const NONE = 0, LAND = 1, WATER = 2;
 export const BED = .5, DIP = .14, SAND_TOP = -.2, SEA_LEVEL = -.55;
 export const CHUNK = 16;
+export const regionName = (x,y) => String.fromCharCode(65+y)+(x+1);
 /** Extra tiles of sea floor around the map, so the shallows fade out past its edge. */
 export const PAD = 18;
 
@@ -12,7 +13,17 @@ export class Terrain {
     const digits = (s) => Uint8Array.from(s, Number);
     this.zones = digits(d.zones); this.kind = digits(d.kind); this.level = digits(d.level);
     this.road = digits(d.road); this.items = d.items; this.cover = this.road.slice(); this.owner = new Map();
-    for (const i of this.items) for (let y = i.y; y < i.y + i.size[1]; y++) for (let x = i.x; x < i.x + i.size[0]; x++) { this.owner.set(this.at(x, y), i); if (i.size[0] > 1) this.cover[this.at(x, y)] = 9; }
+    this.surfaces = d.surfaces ?? {};
+    this.loads = d.loads ?? {};
+    this.corners = d.corners ?? {};
+    for (const i of this.items) {
+      for (let y = Math.floor(i.y); y < i.y + i.size[1]; y++) for (let x = Math.floor(i.x); x < i.x + i.size[0]; x++) {
+        const key = this.at(x, y);
+        if (!this.owner.has(key)) this.owner.set(key, []);
+        this.owner.get(key).push(i);
+        if (i.size[0] > 1) this.cover[key] = 9;
+      }
+    }
     this.shore = this.#shoreHeights();
   }
   inside(x, y) { return x >= 0 && y >= 0 && x < this.W && y < this.H; }
@@ -35,15 +46,21 @@ export class Terrain {
     const x = Math.floor(px), y = Math.floor(pz), a = px - x, b = pz - y;
     return (s[y * n + x] * (1 - a) + s[y * n + x + 1] * a) * (1 - b) + (s[(y + 1) * n + x] * (1 - a) + s[(y + 1) * n + x + 1] * a) * b;
   }
-  describe(px, py) {
+  describe(px, py, offset=0, step=1) {
     const x = Math.floor(px), y = Math.floor(py), ox = Math.floor(px - .5), oy = Math.floor(py - .5);
     if (!this.inside(x, y)) return 'Open sea';
     const i = this.at(x, y), z = this.zones[i];
     const what = this.kind[i] === WATER ? 'water' : this.kind[i] === LAND || z === GRASS ? 'land' : z === SEA ? 'sea' : 'beach';
     // Objects and roads are counted on their own grid, half a tile down and right of the land's.
-    const o = this.inside(ox, oy) && this.owner.get(this.at(ox, oy)), road = this.inside(ox, oy) && this.road[this.at(ox, oy)];
-    const extra = o ? ` · ${o.color ? o.color + ' ' : ''}${o.kind} at x ${o.x}, y ${o.y}` : road ? ` · ${['', 'dirt road', 'brick road', 'stone road', 'farmland'][road]}` : '';
-    return `x ${x}, y ${y} · ${what === 'sea' || what === 'beach' ? what : `layer ${this.level[i] + 1} ${what}`}${extra}`;
+    const owners = this.inside(ox, oy) && this.owner.get(this.at(ox, oy));
+    const o = owners && owners.findLast((item) => px >= item.x + .5 && py >= item.y + .5 &&
+      px < item.x + .5 + item.size[0] && py < item.y + .5 + item.size[1]);
+    const road = this.inside(ox, oy) && this.surfaces[this.at(ox, oy)];
+    const extra = o ? ` · ${o.color ? o.color + ' ' : ''}${o.catalogId ?? o.kind} ${o.size.join("×")} · support ${o.measurements.support.join("×")} at x ${o.x}, y ${o.y}` : road ? ` · ${road}` : '';
+    const area = [Math.floor((ox - this.origin[0]) / CHUNK), Math.floor((oy - this.origin[1]) / CHUNK)];
+    const ground = what === 'sea' || what === 'beach' ? what : `layer ${this.level[i] + 1} ${what}`;
+    const snap = v => Math.floor((v-offset)/step)*step;
+    return `x ${snap(px)}, y ${snap(py)} · ${ground}${extra} · ${regionName(...area)} · load ${this.loads[area.join(',')] ?? 0}/10000`;
   }
 
   /** Sand heights at tile corners: a gentle slope from the grass down under the sea. */
@@ -72,6 +89,12 @@ export class Terrain {
       for (let y = 1; y < H; y++) for (let x = 1; x < W; x++) { const i = y * n + x; o[i] = (v[i] * 2 + v[i - 1] + v[i + 1] + v[i - n] + v[i + n]) / 6; }
       v = o;
     }
-    return v.map((s) => s > 0 ? Math.min(SAND_TOP, SEA_LEVEL + s * .075) : Math.max(-2.4, SEA_LEVEL + s * .17));
+    return v.map((s,i)=>{
+      // Modulate the shallow shelf continuously across tile and chunk boundaries.
+      const x=i%(W+1), z=Math.floor(i/(W+1));
+      const ripple=.44*Math.sin(x*.62+z*.31)+.26*Math.cos(z*.91-x*.47);
+      const shelf=s+ripple*Math.max(0,1-Math.abs(s)/4);
+      return shelf>0 ? Math.min(SAND_TOP,SEA_LEVEL+shelf*.075) : Math.max(-2.4,SEA_LEVEL+shelf*.17);
+    });
   }
 }

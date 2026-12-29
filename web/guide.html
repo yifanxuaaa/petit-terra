@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construction guide · Petit Terra</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193e38;background:#e9efe9;font:14px/1.5 system-ui,sans-serif}
+header,footer,.head,.row{display:flex;align-items:center;gap:12px}header,footer,.head{justify-content:space-between}
+header{padding:14px 3vw;background:#144f45;color:#fffefa}header strong{font-size:19px;letter-spacing:-.7px}
+button,a,select{font:inherit;cursor:pointer;font-weight:650;color:inherit;text-decoration:none;border:1px solid #cbdcd2;background:#fffefa;border-radius:10px;padding:8px 13px}
+header a,header button{border-color:#ffffff69;background:transparent}#print{background:#ffe1a5;color:#273f37}button:hover,a:hover{filter:brightness(.93)}
+main{max-width:1270px;margin:26px auto;padding:0 24px;display:grid;grid-template-columns:215px minmax(0,1fr);gap:22px}
+nav{display:flex;flex-direction:column;gap:3px;max-height:calc(100dvh - 130px);overflow:auto;scrollbar-width:thin}
+nav button{border:none;background:transparent;text-align:left;padding:8px 12px;font-size:13px}nav button[aria-current=true]{color:white;background:#196958}
+nav b,.tag{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:750}
+nav b{margin:14px 12px 4px;color:#57736d}nav b:first-child{margin-top:2px}
+article{background:#fffefa;border-radius:18px;box-shadow:0 6px 24px #24483712;padding:clamp(16px,2.3vw,34px);min-width:0}
+h1{font-size:clamp(23px,2.3vw,34px);line-height:1.2;letter-spacing:-1px;margin:5px 0 8px}.tag{color:#407468}p{margin:6px 0 14px;max-width:90ch}
+canvas{width:100%;display:block;min-width:0}#page{min-width:0}footer{margin-top:14px;font-size:13px}button:disabled{opacity:.35}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.26fr);gap:18px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:4px 7px;border-bottom:1px solid #d9e4df;overflow-wrap:anywhere}th{background:#d9ebe2;font-size:12px}tr:nth-child(even){background:#f4f7f2}
+.mark{padding:6px 10px;background:#e9f2e4;border-radius:8px;white-space:nowrap;font-size:12px;font-weight:bold}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:12px}.key span:before{content:'';display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;background:var(--c)}
+label{display:flex;align-items:center;gap:9px}input{accent-color:#176655}input[type=range]{width:92px}
+.controls{flex-wrap:wrap;margin-top:14px}.warn{color:#9d4822;font-weight:650}
+#sheets,[hidden]{display:none!important}
+@media(max-width:830px){main{display:block;margin:12px auto;padding:0 10px}nav{flex-direction:row;white-space:nowrap;margin-bottom:12px}nav b{display:none}header{flex-wrap:wrap}.split{display:block}.split canvas{max-height:45vh;object-fit:contain}header .row{gap:5px;flex-wrap:wrap}header button,header a{padding:6px 9px;font-size:12px}table{font-size:11px}td,th{padding:4px}}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+ body{background:white;color:#163932;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header,main,.controls{display:none!important}#sheets{display:block!important}article{padding:0;box-shadow:none;break-after:page;border-radius:0}
+ body.single main{display:block!important;margin:0;padding:0;max-width:none}
+ body.single nav,body.single footer,body.single #sheets{display:none!important}
+ article:last-child{break-after:auto}h1{font-size:19pt}.split{display:grid}.split canvas,canvas{max-height:139mm;object-fit:contain}
+ td,th,table{font-size:9pt;padding:1mm}p{font-size:10pt;margin:1mm 0 3mm}.key{font-size:9pt}
+}
+</style></head>
+<body>
+<header><strong>Petit Terra <span style="font-weight:400;opacity:.78"> / Construction guide</span></strong>
+<div class="row"><a id="back">Editor</a><a id="zip">Download ZIP</a><button id="single">Print sheet</button><button id="print">Print guide</button></div></header>
+<main><nav aria-label="Construction sheets"></nav><div id="page"><div id="current"></div>
+<footer><button id="prev">← Previous</button><span id="position"></span><button id="next">Next →</button></footer></div></main>
+<div id="sheets"></div>
+<script>const data = /*DATA*/;
+/*GUIDE*/</script></body></html>

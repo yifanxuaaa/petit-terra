@@ -1,16 +1,16 @@
 // Turns tiles into land: flat grassy tops with rounded corners, a grass lip that hangs over each
 // edge, and banded soil below it.
 import { DIP, PAD, SAND_TOP } from './terrain.js';
-import { Mesh, mix, rgb } from './mesh.js';
+import { Mesh, mix, noise, rgb } from './mesh.js';
 
-const R = .44, ARC = 5;
-export const GREENS = ['#a9dc62', '#96d256', '#83c74b', '#71bb43', '#61ae3c', '#53a037', '#479233', '#3d8430', '#35772c', '#2e6b29'].map(rgb);
-const SOIL = [rgb('#cfa26c'), rgb('#bd8f5d')], DEEP = rgb('#8f6b4a'), ROCK = rgb('#8d8672'), SAND = rgb('#f3dba0'), BEDS = rgb('#c8b98a');
+const R = .495, ARC = 7;
+export const GREENS = ['#acd970', '#a1d669', '#96cd5f', '#85c75a', '#77bb56', '#69af54', '#5ca451', '#50994e', '#498d49', '#40834a'].map(rgb);
+const SOIL = [rgb('#e7b680'), rgb('#d7a06c')], DEEP = rgb('#a27452'), ROCK = rgb('#8d8672'), SAND = rgb('#f3dba0'), BEDS = rgb('#c8b98a');
 // Corner: its place in the tile and the two sides that meet there.
 const CORNERS = [[0, 0, 'n', 'w'], [1, 0, 'n', 'e'], [1, 1, 's', 'e'], [0, 1, 's', 'w']];
 const SIDES = { n: [0, -1, 0, 1], e: [1, 0, 1, 2], s: [0, 1, 2, 3], w: [-1, 0, 3, 0] };
 
-const drape = (x, z) => .2 + .055 * Math.sin(x * 5.1 + z * 3.7) + .045 * Math.sin(x * 12.3 - z * 9.1);
+const drape = (x, z) => .255 + .069 * Math.sin(x * 5.1 + z * 3.7) + .045 * Math.sin(x * 12.3 - z * 9.1);
 
 /** A strip of cliff along `path` ([x, z, normal x, normal z] points), from `top` to `foot`. */
 function wall(m, path, top, foot, green) {
@@ -24,20 +24,54 @@ function wall(m, path, top, foot, green) {
     if (green) {
       const d = Math.min(drape(x, z), tall * .8), k = Math.min(1, tall * 2);
       const low = mix(green, DEEP, .22);
-      col.push(at(0, top, 1, green), at(.045 * k, top - .03 * k, .75, green), at(.075 * k, top - d * .45, .12, mix(green, low, .5)), at(.05 * k, top - d, -.2, low));
+      col.push(at(0, top, 1, green), at(.045 * k, top - .03 * k, .75, green), at(.112 * k, top - d * .45, .12, mix(green, low, .5)), at(.08 * k, top - d, -.2, low), at(0, top - d - .012, -.84, low));
       from = top - d;
     }
     const soil = [];
+    const swell = .04*Math.sin(x*4.2+z*3.7)+.07;
     const tone = (y) => { const band = SOIL[Math.abs(Math.floor(y + .001)) % 2]; return green ? mix(DEEP, band, Math.min(1, .35 + (y - foot) * .7)) : ROCK; };
     soil.push(at(0, from + (green ? .04 : 0), 0, green ? DEEP : ROCK));
-    if (green && tall > .6) soil.push(at(0, from - .16, 0, tone(from - .16)));
-    for (let y = Math.ceil(top - .5) - (Number.isInteger(top) ? 1 : 0) || 0; y > foot + .02; y--) if (y < top - .49) soil.push(at(0, y, 0, tone(y)), at(0, y, 0, tone(y - .01)));
+    if (green && tall > .6) soil.push(at(swell*.4, from-.12, .25, tone(from-.12)));
+    for (let y = Math.ceil(top - .5) - (Number.isInteger(top) ? 1 : 0) || 0; y > foot + .02; y--) if (y < top - .49) {
+      const lip = swell*(.72+.26*Math.cos(7*y+x+z));
+      soil.push(at(lip,y+.13,.23,tone(y)), at(lip*.8,y,-.3,tone(y)), at(0,Math.max(foot,y-.07),.27,tone(y-.01)));
+    }
+    if (green && tall > .85) soil.push(at(.065,foot+.12,.36,mix(DEEP,SOIL[0],.65)));
     soil.push(at(0, foot, 0, green ? mix(DEEP, SOIL[0], .3) : ROCK));
     rows.push([col, soil]);
   }
   for (let i = 1; i < rows.length; i++) for (const part of [0, 1]) {
     const a = rows[i - 1][part], b = rows[i][part];
     for (let j = 1; j < Math.min(a.length, b.length); j++) m.quad(a[j - 1], b[j - 1], b[j], a[j]);
+  }
+}
+
+// Local relief is decorative. The columns used for snapping and support stay exact.
+const pebble = ['#f1cc97','#cb8e5e','#b37a50'].map(rgb);
+function outcrop(m, [x,z,nx,nz], top, foot) {
+  const seed=noise(x,z);
+  if(seed<.47 || top-foot<.85) return;
+  const at=(s,y,d,up,c)=>m.v(x+nx*d-nz*s,y,z+nz*d+nx*s,nx,up,nz,c);
+  for(let i=0;i<3;i++){
+    const r=noise(x+3*i,z+8), w=.033+.067*r, y=top-.46-noise(x+i,z+2)*(top-foot-.58);
+    const s=(noise(z+i,x)-.5)*.67;
+    const center=at(s,y,.105,.44,pebble[0]);
+    const ring=[];
+    for(let j=0;j<7;j++){
+      const a=j*Math.PI*2/7;
+      ring.push(at(s+w*Math.cos(a),y+w*.66*Math.sin(a),.008,Math.sin(a),pebble[j<4?0:1]));
+    }
+    ring.forEach((p,j)=>m.tri(p,ring[(j+1)%7],center));
+  }
+  if(seed<.73) return;
+  // A tapered root with two forks, tucked under the overhang.
+  let s=0;
+  for(let j=0;j<4;j++){
+    const next=s+.14*(noise(x+j,z+4)-.5), y=top-.14-.127*j, w=.031-.006*j;
+    const a=at(s-w,y,.068,.1,pebble[2]),b=at(s+w,y,.068,.1,pebble[2]);
+    m.quad(a,b,at(next+w-.006,y-.127,.068,.2,pebble[2]),at(next-w+.006,y-.127,.068,.1,pebble[2]));
+    if(j===1 || j===2) m.tri(a,b,at(s+(j===1 ? .118:-.103),y-.16,.055,0,pebble[2]));
+    s=next;
   }
 }
 
@@ -49,7 +83,8 @@ export function buildLand(t, x0, y0, x1, y1) {
     const water = t.isWater(x, y), top = t.solid(x, y);
     const near = { n: t.solid(x, y - 1), e: t.solid(x + 1, y), s: t.solid(x, y + 1), w: t.solid(x - 1, y) };
     const green = water ? null : GREENS[t.lv(x, y)];
-    const cut = CORNERS.map(([cx, cz, a, b]) => {
+    const cut = CORNERS.map(([cx, cz, a, b], corner) => {
+      if (t.corners['land:'+t.at(x,y)] & (1 << corner)) return null;
       const dx = cx * 2 - 1, dz = cz * 2 - 1, d = t.solid(x + dx, y + dz);
       if (water || near[a] >= top || near[b] >= top || d >= top) return null;
       const m = Math.max(near[a], near[b], d);
@@ -76,6 +111,7 @@ export function buildLand(t, x0, y0, x1, y1) {
       const s = cut[c1] ? R : 0, e = cut[c2] ? 1 - R : 1, path = [];
       for (let k = 0; k <= 4; k++) { const f = s + (e - s) * k / 4; path.push([x + ax + (bx - ax) * f, y + az + (bz - az) * f, nx, nz]); }
       wall(solid, path, top, foot, green);
+      if (green && e-s>.48 && !t.isWater(x+nx,y+nz)) outcrop(solid,path[2],top,foot);
       for (const [c, a, b] of [[c1, 0, R], [c2, 1 - R, 1]]) if (cut[c] && cut[c].m > near[side]) {
         const from = cut[c].from, grass = !t.isWater(...from) && !t.isBeach(...from);
         wall(solid, [a, (a + b) / 2, b].map((f) => [x + ax + (bx - ax) * f, y + az + (bz - az) * f, nx, nz]), cut[c].m, foot, grass ? GREENS[t.lv(...from)] : null);

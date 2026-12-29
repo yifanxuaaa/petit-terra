@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { PAD } from './terrain.js';
 
 export const shared = {
-  uTime: { value: 0 }, uFocus: { value: new THREE.Vector2() }, uBend: { value: .0011 },
-  uHeights: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uGrid: { value: 0 },
+  uSeason: { value: 0 }, uTime: { value: 0 }, uFocus: { value: new THREE.Vector2() }, uBend: { value: .0011 },
+  uNight: {value:0}, uContact: {value:null}, uOrigin: {value:new THREE.Vector2()},
+  uHeights: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uGrid: { value: 0 }, uSnap: { value: 1 }, uOffset: { value: 0 },
   uSun: { value: new THREE.Vector3(.4, .8, .3) }, uSunColor: { value: new THREE.Color('#fff') }, uSky: { value: new THREE.Color('#bfe3f5') },
 };
 export const TALL = 14, LOW = 3;
@@ -46,19 +47,43 @@ export function dress(mat, { ground = false, wind = 0, occlude = true, upright =
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime, uBend; uniform vec2 uFocus; varying vec3 vW;')
-      .replace('#include <project_vertex>', BEND.replace('WIND', wind ? `float lift = max(0., position.y) * ${wind.toFixed(3)}; bent.xz += lift * vec2(sin(uTime * 1.7 + vW.x * .6 + vW.z * .3), cos(uTime * 1.3 + vW.z * .5)) ;` : ''));
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uHeights; uniform vec2 uSize; uniform float uGrid; varying vec3 vW;\n${NOISE}${OCCLUSION}`)
+      .replace('#include <project_vertex>', BEND.replace('WIND', wind ? `float lift = max(0., position.y) * ${wind.toFixed(3)};
+        float breeze = uTime*1.6+dot(vW.xz,vec2(.64,.27));
+        bent.xz += lift*vec2(sin(breeze)+.32*sin(2.27*breeze),.65*cos(breeze*.82));` : ''));
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uHeights, uContact; uniform vec2 uSize, uOrigin; uniform float uGrid, uNight, uSnap, uOffset, uSeason; varying vec3 vW;\n${NOISE}${OCCLUSION}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+        ${ground || upright ? `
+        // Only living grass is recolored. Sand, stems, rock and soil keep their hues.
+        float turf = smoothstep(.014,.11,diffuseColor.g-diffuseColor.r);
+        vec3 meadow = diffuseColor.rgb;
+        if(uSeason==1.) meadow *= vec3(.69,.92,1.22);
+        if(uSeason==2.) meadow = vec3(.99,.63,.17)*diffuseColor.g;
+        if(uSeason==3.) meadow = vec3(.73,.865,.97)*(.54+.59*diffuseColor.g);
+        diffuseColor.rgb=mix(diffuseColor.rgb,meadow,turf);` : ''}
         ${ground ? `
         float broad = fbm(vW.xz * .11), fine = vnoise(vW.xz * 2.3), speck = vnoise(vW.xz * 9. + vW.y * 7.);
-        diffuseColor.rgb *= .86 + broad * .2 + fine * .08 + speck * .08;
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.03, .78), smoothstep(.5, .8, broad) * .5);
-        vec2 cell = abs(fract(vW.xz) - .5), area = abs(fract((vW.xz + vec2(15., 23.)) / 16.) - .5);
+        vec4 shade=texture2D(uContact,vW.xz/uSize);
+        float patchiness = smoothstep(.39,.72,broad+.14*(fine-.5));
+        float fleck = smoothstep(.67,.73,fbm(vW.xz*.71)+.14*(speck-.5));
+        diffuseColor.rgb *= .8+broad*.23+fine*.08+speck*.067;
+        vec3 bright = (uSeason==3.) ? vec3(1.04) : vec3(1.26,1.08,.76);
+        diffuseColor.rgb *= mix(vec3(1.),bright,turf*(patchiness*.73+fleck*.55));
+        float verge = smoothstep(.06,.76,shade.b+.11*(speck-.5));
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.63,.425,.206),.44*verge*turf);
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.9,.72,.38),.62*turf*smoothstep(.08,.74,shade.a+.16*(fine-.5)));
+        diffuseColor.rgb *= 1.-.44*shade.r;
+        diffuseColor.rgb += vec3(1.7,.68,.1)*uNight*shade.g;
+        // Irregular pale seams in exposed earth, continuous across tile boundaries.
+        float strata = fract(vW.y + broad*.34 + .06*fine);
+        float earth = smoothstep(.045,.2,diffuseColor.r-diffuseColor.g)*step(.01,vW.y);
+        float band = smoothstep(.34,.39,strata)-smoothstep(.54,.61,strata);
+        diffuseColor.rgb *= 1.+earth*(band*.17+.16*(speck-.52)-.14*smoothstep(.7,.94,strata));
+        vec2 cell = abs(fract((vW.xz-uOffset)/uSnap) - .5), area = abs(fract((vW.xz - uOrigin - .5) / 16.) - .5);
         float fw = max(fwidth(vW.x), fwidth(vW.z));
         float line = smoothstep(.5 - .02 - fw, .5 - fw * .3, max(cell.x, cell.y)) * smoothstep(.4, .08, fw);
         float thick = smoothstep(.5 - (.05 + fw) / 16., .5 - fw * .3 / 16., max(area.x, area.y));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), uGrid * max(line * .28, thick * .6));` : ''}
-        ${occlude ? 'float open = openness(vW); diffuseColor.rgb *= mix(vec3(.5, .5, .58), vec3(1.), open);' : ''}`);
+        ${occlude ? 'float open = openness(vW); diffuseColor.rgb *= mix(vec3(.37, .4, .46), vec3(1.), open);' : ''}`);
     // Grass is lit as the ground it grows from, so its blades do not flicker dark and light.
     if (upright) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);');
   };
@@ -114,7 +139,10 @@ const BODY = {
   pool: /* glsl */`void main(){
   float edge = texture2D(uEdge, vW.xz / uSize).r, t = uTime;
   vec3 n = ripple(vW.xz, .5);
-  vec3 c = mix(vec3(.3, .84, .86), vec3(.04, .5, .8), smoothstep(.05, 1., edge));
+  vec3 c = mix(vec3(.39,.9,.78),vec3(.018,.38,.66),smoothstep(.04,.86,edge));
+  float caustic = abs(fbm(vW.xz*2.2+n.xz*2.+t*.12)-fbm(vW.zx*2.1-t*.15));
+  c += vec3(.19,.23,.16)*(1.-smoothstep(.01,.06,caustic))*(1.-edge);
+  c *= .91+.17*fbm(vW.xz*.8+t*.08);
   vec2 w = vW.xz + n.xz * .5; float web = abs(vnoise(w * 1.5 + t * .16) - vnoise(w * 1.7 - t * .13 + 9.)); float glint = smoothstep(.07, .0, web) * .16;
   float wob = edge + (vnoise(vW.xz * 3. + t * .5) - .5) * .12;
   float foam = smoothstep(.17, .1, wob) * .75 + smoothstep(.03, 0., abs(wob - .3 - .03 * sin(t * 1.2))) * .3;
@@ -123,9 +151,12 @@ const BODY = {
   gl_FragColor = vec4(c, mix(.72, .93, smoothstep(0., .8, edge)) + foam * .1);`,
   fall: /* glsl */`void main(){
   float t = uTime, d = vU.y;
+  d = sqrt(.06+d)*1.65;
   float streak = vnoise(vec2(vU.x * 7., d * .9 - t * 2.6)) * .6 + vnoise(vec2(vU.x * 17., d * 1.6 - t * 3.9)) * .4;
   vec3 c = mix(vec3(.2, .6, .78), vec3(.92, .98, 1.), smoothstep(.32, .72, streak + vC.y * .5 + (1. - vC.x) * .1));
   c *= uSky * .45 + uSunColor * (.4 + .4 * getShadowMask());
+  float froth = smoothstep(.58,.94,vC.y + .35*vnoise(vW.xz*5.+t*2.));
+  c += froth*(uSky+uSunColor)*.32;
   gl_FragColor = vec4(c, .86 + streak * .14);`,
   sea: /* glsl */`void main(){
   vec2 q = (vW.xz + ${PAD}.) / (uSize + 2. * ${PAD}.); float t = uTime;
@@ -135,6 +166,8 @@ const BODY = {
   vec3 n = ripple(vW.xz * .55, .55);
   vec3 c = mix(vec3(.36, .9, .86), vec3(.03, .47, .77), smoothstep(0., .9, deep));
   c *= .94 + .12 * fbm(vW.xz * .05 + t * .01);
+  float surf = .5+.5*sin(deep*33.+t*1.4+fbm(vW.xz*.43)*5.);
+  c += vec3(.15,.24,.19)*pow(surf,4.)*(1.-smoothstep(.06,.45,deep));
   float wave = deep * 9. + t * .55 + vnoise(vW.xz * .35) * 2.2;
   float foam = smoothstep(.09, .03, deep + (vnoise(vW.xz * 1.8 + t * .3) - .5) * .06) * .85 + smoothstep(.9, 1., sin(wave)) * smoothstep(.42, .05, deep) * .55 * vnoise(vW.xz * 2.2);
   c = litWater(c, n, getShadowMask(), .7);

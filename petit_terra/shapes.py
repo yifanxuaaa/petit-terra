@@ -3,14 +3,14 @@ from __future__ import annotations
 
 import math
 
-from . import things
+from . import editor, planning, things
 from .world import DIRS, LAND, NONE, TOP_LAYER, WATER, TerraError, World
 
 HELP = """\
 Coordinates are cells: x grows to the right, y grows downward, both from 0.
 Layers match the game: layer 1 is the ground, layer 10 is the highest.
 
-OPERATIONS (each needs one shape, except cascade)
+BASIC OPERATIONS (use a shape unless the operation takes coordinates)
   fill     layer=N                     flat land at layer N
   raise    by=1                        lift the land by some layers
   lower    by=1                        lower the land by some layers
@@ -30,6 +30,8 @@ OPERATIONS (each needs one shape, except cascade)
 
 OBJECTS (width x height, load)
 THINGS
+  Use terra catalog or terra_catalog for more item IDs and road styles.
+  Bridge and ramp placements snap to nearby banks and cliffs. Omit turn for automatic alignment.
   colors: COLORNAMES
   Trees keep one open cell from trees and houses. Each 16x16 area carries at most 10000 load.
 
@@ -113,7 +115,11 @@ def region(w: World, spec: dict) -> Cells:
         test = lambda p, q: in_polygon(p + 1e-6, q + 1e-6, pts)
     elif name == "line":
         pts = points(v, name, 2)
-        half = number(spec.get("width", 3), "width", 1, 100) / 2
+        width = whole(spec.get("width", 3), "width", 1, 100)
+        # Even strokes have their centre between tiles, independent of drawing direction.
+        if width % 2 == 0:
+            pts = [(x + .5, y + .5) for x, y in pts]
+        half = width / 2
         test = lambda p, q: any(to_segment(p, q, a, b) <= half for a, b in zip(pts, pts[1:]))
     elif name == "heart":
         cx, cy, s = numbers(v, name, 3)
@@ -181,14 +187,12 @@ class Pen:
             self.refused += 1
             return
         i = y * w.width + x
+        if kind == WATER and any(w.road[b*w.width+a] for a in (x-1, x) for b in (y-1, y)):
+            raise TerraError(f"Water would cover a road at ({x},{y}). Remove the road first.")
         before = (w.kind[i], w.level[i])
         w.put(x, y, kind, lv)
         if before != (w.kind[i], w.level[i]):
             self.changed.add((x, y))
-            if kind == WATER:  # water washes away the roads whose footing it takes
-                for a, b in ((x, y), (x - 1, y), (x, y - 1), (x - 1, y - 1)):
-                    if w.inside(a, b):
-                        w.road[b * w.width + a] = 0
 
 
 def op_fill(w, op, pen):
@@ -294,30 +298,44 @@ def op_cascade(w, op, pen):
 
 def op_road(w, op, pen):
     style = op.get("style", "dirt")
-    if style not in things.ROADS:
+    if not isinstance(style, str) or style not in things.ROADS:
         raise TerraError(f"style must be one of {', '.join(things.ROADS)}.")
-    taken = {(x, y) for i in w.items if things.KINDS[i["kind"]].family not in ("house", "span") for a in [things.body(i)]
-             for y in range(a[1], a[1] + a[3]) for x in range(a[0], a[0] + a[2])}
-    for x, y in region(w, op):
-        if (x, y) in taken or not things.road_fits(w, x, y):
+    code = things.ROADS[style]
+    if code == things.AUTO_FARM:
+        raise TerraError("Use style=farm to lay persistent plots.")
+    taken = {cell for i in w.items if not things.accepts_road(i, code) for cell in things.tiles(*things.body(i))}
+    left = things.farm_limit(w) - sum(r in things.FARMS for r in w.road)
+    for x, y in sorted(region(w, op), key=lambda c: (c[1], c[0])):
+        new_plot = code in things.FARMS and w.road[y*w.width+x] not in things.FARMS
+        if (x, y) in taken or not things.road_fits(w, x, y) or (new_plot and left <= 0):
             pen.refused += 1
         elif w.road[y * w.width + x] != things.ROADS[style]:
-            w.road[y * w.width + x] = things.ROADS[style]
+            left -= new_plot
+            w.road[y * w.width + x] = code
             pen.changed.add((x, y))
 
 
 def op_place(w, op, pen):
     kind = op.get("item")
-    if kind not in things.KINDS:
-        raise TerraError(f"item must be one of {', '.join(things.KINDS)}.")
+    if not isinstance(kind, str) or kind not in things.KINDS:
+        raise TerraError("Unknown item. Search with terra catalog or terra_catalog.")
     color = op.get("color")
     if color is not None and color not in things.COLORS:
         raise TerraError(f"color must be one of {', '.join(things.COLORS)}.")
     span = op.get("span")
-    if span is not None and (kind != "bridge" or whole(span, "span", 3, 6) is None):
-        raise TerraError("span is only for a bridge.")
+    if span is not None:
+        if things.KINDS[kind].category != "bridge":
+            raise TerraError("span is only for a bridge.")
+        span = whole(span, "span", 3, 6)
+
+    def coordinate(n):
+        half = whole(n * 2, "twice the coordinate", 0, 2000)
+        return half / 2 if half % 2 else half // 2
+
     if "at" in op:
-        spots = [tuple(whole(n, "at", 0, 1000) for n in p) for p in points(op["at"] if isinstance(op["at"][0], (list, tuple)) else [op["at"]], "at", 1)]
+        if not isinstance(op["at"], (list, tuple)) or not op["at"]:
+            raise TerraError("at needs a coordinate or list of coordinates.")
+        spots = [tuple(coordinate(n) for n in p) for p in points(op["at"] if isinstance(op["at"][0], (list, tuple)) else [op["at"]], "at", 1)]
     else:
         dx, dy = (whole(n, "every", 1, 100) for n in numbers(op.get("every", [2, 2]), "every", 2))
         cells = region(w, op)
@@ -325,7 +343,7 @@ def op_place(w, op, pen):
         spots = sorted((c for c in cells if (c[0] - x0) % dx == 0 and (c[1] - y0) % dy == 0), key=lambda c: (c[1], c[0]))
     placer, why = things.Placer(w), {}
     for x, y in spots:
-        no = placer.add(kind, x, y, things.parse_turn(op.get("turn", 0)), color, span)
+        no = placer.add(kind, x, y, things.parse_turn(op["turn"]) if "turn" in op else None, color, span, op.get("stage"))
         if no:
             why[no] = why.get(no, 0) + 1
         else:
@@ -339,19 +357,70 @@ def op_remove(w, op, pen):
         raise TerraError('what must be "all", "objects" or "roads".')
     cells = region(w, op)
     if what != "roads":
-        gone = [i for i in w.items if any((x, y) in cells for a in [things.body(i)] for y in range(a[1], a[1] + a[3]) for x in range(a[0], a[0] + a[2]))]
+        gone = [i for i in w.items if any(c in cells for c in things.tiles(*things.body(i)))]
+        for i in gone:
+            if things.kind_for(i).family == "crop":
+                index = int(i["y"]) * w.width + int(i["x"])
+                if w.road[index] == things.AUTO_FARM:
+                    w.road[index] = 0
         ids = {i["id"] for i in gone}
         w.items = [i for i in w.items if i["id"] not in ids]
         pen.changed |= {(i["x"], i["y"]) for i in gone}
         w.refresh()
     if what != "objects":
+        crops = {(i["x"], i["y"]) for i in w.items if things.kind_for(i).family == "crop"}
         for x, y in cells:
-            if w.road[y * w.width + x]:
+            if (x, y) not in crops and w.road[y * w.width + x]:
                 w.road[y * w.width + x] = 0
                 pen.changed.add((x, y))
 
 
-HELP = HELP.replace("THINGS", "\n".join(f"  {n:<9}{k.w}x{k.h}, {k.load:g}  {k.about}" for n, k in things.KINDS.items())).replace("COLORNAMES", " ".join(things.COLORS))
+HELP = HELP.replace("THINGS", "\n".join(f"  {n:<9}{k.w}x{k.h}, {k.load:g}  {things.ALIASES[n]}" for n in things.ALIASES for k in [things.KINDS[n]])).replace("COLORNAMES", " ".join(things.COLORS))
+
+def op_upgrade(w, op, pen):
+    stage = op.get("stage")
+    if not isinstance(stage, str) or stage not in things.STAGES:
+        raise TerraError("Choose a player house stage.")
+    home = next((i for i in w.items if things.catalog_id(i) == things.ALIASES["home"]), None)
+    if not home:
+        raise TerraError("Place your player house first.")
+    x, y = planning.door(home)
+    home["stage"] = stage
+    u, v = planning.door(home)
+    home["x"] += x-u
+    home["y"] += y-v
+    w.refresh()
+    pen.changed.add((x,y))
+
+
+def op_profile(w, op, pen):
+    value = op["arbor"] if "arbor" in op else w.arbor
+    w.arbor = None if value is None else planning.integer(value, "arbor", 1, 40)
+    if w.arbor and sum(things.catalog_id(i) in things.CABINS for i in w.items) > 10:
+        raise TerraError("Game mode has space for ten neighbor sites.")
+
+
+def op_corner(w, op, pen):
+    x, y = planning.point(w, op.get("at"))
+    target = op.get("target")
+    index = y*w.width+x
+    if target not in ("land", "road") or (target == "road" and (not w.road[index] or w.road[index] in things.FARMS)):
+        raise TerraError("Choose a paved road or a land corner.")
+    corner = planning.integer(op.get("corner"), "corner", 0, 3)
+    if target == "land":
+        dx, dy = [(-1,-1), (1,-1), (1,1), (-1,1)][corner]
+        def surface(a, b):
+            return w.h(a,b) - .5 * int(w.kind[b*w.width+a] == WATER)
+        if (not w.can_edit(x,y) or w.kind[index] == WATER or
+                any(not w.inside(a,b) or surface(a,b) >= w.h(x,y)
+                    for a,b in [(x+dx,y), (x,y+dy), (x+dx,y+dy)])):
+            raise TerraError("Click the exposed land corner at a cliff or water's edge.")
+    key = f"{target}:{index}"
+    bits = w.corners.pop(key, 0) ^ (1 << corner)
+    if bits:
+        w.corners[key] = bits
+    pen.changed.add((x,y))
+
 
 OPS = {"fill": (op_fill, "raise"), "raise": (op_raise, "raise"), "lower": (op_lower, "lower"), "clear": (op_clear, "lower"),
        "hill": (op_hill, "raise"), "mesa": (op_mesa, "raise"), "water": (op_water, "both"), "cascade": (op_cascade, "both"),
@@ -359,7 +428,30 @@ OPS = {"fill": (op_fill, "raise"), "raise": (op_raise, "raise"), "lower": (op_lo
 KEYS = {"op", "support", "except", "width", *SHAPES}
 OWN = {"fill": {"layer"}, "raise": {"by"}, "lower": {"by"}, "clear": set(), "hill": {"top", "start", "step"}, "mesa": {"top"},
        "water": {"layer"}, "cascade": {"at", "dir", "top", "bottom", "steps", "tread", "run", "pool"},
-       "road": {"style"}, "place": {"item", "at", "every", "color", "turn", "span"}, "remove": {"what"}}
+       "road": {"style"}, "place": {"item", "at", "every", "color", "turn", "span", "stage"}, "remove": {"what"}}
+
+
+OPS.update({name: (planning.generate, "none") for name in planning.OPTIONS})
+OWN.update(planning.OPTIONS)
+OPS.update(upgrade=(op_upgrade, "none"), corner=(op_corner, "none"), profile=(op_profile, "none"))
+OWN.update(upgrade={"stage"}, corner={"at", "target", "corner"}, profile={"arbor"})
+OPS["stamp"] = (editor.stamp, "none")
+OWN["stamp"] = {"blueprint", "at", "turn"}
+HELP += """
+SMART TOOLS
+  town        layout=village|country|riverside|hamlets seed=1 stage=villa on cleared Hexia/Taffeh
+  upgrade     stage=villa    resize the player house around its entrance
+  profile     arbor=1..40 for game mode or null for creative
+  corner      target=land|road at=[x,y] corner=0..3 clockwise from NW
+  place       item=home stage=starter|small|charming|bright|villa at=[x,y]
+  stamp       blueprint={...} at=[x,y] turn=0   place a captured design, rotated clockwise
+  route       start=[x,y] end=[x,y] style=stone crossings=true   connect doors or tiles
+  river       start=[x,y] end=[x,y] width=3 seed=1 meander=0.55
+  settlement  rect=[x,y,w,h] houses=4 seed=1 style=stone density=0.22
+  landscape   rect=[x,y,w,h] top=4 width=3 seed=1 density=0.25
+  forest      rect=[x,y,w,h] density=0.38 seed=1
+  For settlement and forest choose planting=mixed|garden|orchard|farm.
+"""
 
 
 def apply(w: World, ops: list[dict]) -> list[str]:
@@ -367,10 +459,10 @@ def apply(w: World, ops: list[dict]) -> list[str]:
     if not isinstance(ops, list) or not 1 <= len(ops) <= MAX_OPS:
         raise TerraError(f"Give a list of 1 to {MAX_OPS} operations.")
     before, notes = w.snapshot(), []
-    old = {(p.rule, p.x, p.y) for p in w.check()}
+    old = {(p.rule, p.x, p.y, p.text) for p in w.check()}
     try:
         for n, op in enumerate(ops, 1):
-            if not isinstance(op, dict) or op.get("op") not in OPS:
+            if not isinstance(op, dict) or not isinstance(op.get("op"), str) or op["op"] not in OPS:
                 raise TerraError(f"Operation {n}: op must be one of {', '.join(OPS)}.")
             name = op["op"]
             unknown = set(op) - KEYS - OWN[name]
@@ -385,6 +477,12 @@ def apply(w: World, ops: list[dict]) -> list[str]:
                 run(w, op, pen)
             except TerraError as e:
                 raise TerraError(f"Operation {n} ({name}): {e}") from None
+            if name != "corner" and w.corners:
+                for key in list(w.corners):
+                    target, index = key.split(":")
+                    i = int(index)
+                    if (target == "road" and not w.road[i]) or (target == "land" and w.kind[i] == WATER):
+                        del w.corners[key]
             cut = w.settle(pen.keep) if support in ("lower", "both") else 0
             built = w.hold_up(pen.keep) if support in ("raise", "both") else 0
             note = f"{n}. {name}: " + (f"{len(pen.changed)} {op['item']} placed" if name == "place" else f"{len(pen.changed)} removed" if name == "remove" else f"{len(pen.changed)} cells changed")
@@ -394,7 +492,7 @@ def apply(w: World, ops: list[dict]) -> list[str]:
             if pen.refused:
                 note += f", {pen.refused} skipped (sand, sea, a slope, a landmark or an object)"
             notes.append(note)
-        bad = [p for p in w.check() if (p.rule, p.x, p.y) not in old]
+        bad = [p for p in w.check() if (p.rule, p.x, p.y, p.text) not in old]
         if bad:
             raise TerraError("Nothing was changed, because the result breaks the building rules:\n" + describe(bad))
     except Exception:

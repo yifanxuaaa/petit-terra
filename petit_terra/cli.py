@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import render, shapes, store
+from . import catalog, editor, planning, render, shapes, store
 from .world import TOP_LAYER, TerraError
 
 
@@ -33,6 +33,17 @@ def summary(p):
             f"waterfall cells: {s['waterfall_cells']}, road cells: {s['road_cells']}, objects: {s['objects']}, undo steps: {len(p.undo_stack)}")
 
 
+def build(p, ops, dry_run):
+    def change(w):
+        before = w.snapshot()
+        notes = shapes.apply(w, ops)
+        bad = w.check()
+        status = "Dry run: nothing was saved." if dry_run else "No changes." if w.snapshot() == before else "Saved."
+        notes.append(status + (" Remaining problems:\n" + shapes.describe(bad) if bad else " Every building rule holds."))
+        return "\n".join(notes)
+    return p.edit(change, dry_run)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="terra", description="Craft Petit Planet terrain. Run `terra shapes` for the shape guide.")
     sub = ap.add_subparsers(dest="cmd", required=True, metavar="command")
@@ -48,9 +59,16 @@ def main(argv=None):
     box = (["--region"], {"help": "x,y,width,height"})
     cmd("shapes", "show every shape and operation")
     cmd("list", "list the maps")
+    cmd("catalog", "find object and paving IDs", (["query"], {"nargs": "?", "default": ""}),
+        (["--offset"], {"type": int, "default": 0}), (["--limit"], {"type": int, "default": 40}))
     cmd("new", "start a map", M, (["--planet"], {"default": "hexia", "help": "hexia, taffeh or island"}),
-        (["--start"], {"default": "flat", "choices": ["flat", "original"]}), (["--max-layer"], {"type": int, "default": TOP_LAYER}))
+        (["--start"], {"default": "flat", "choices": ["flat", "original"]}), (["--max-layer"], {"type": int, "default": TOP_LAYER}),
+        (["--arbor"], {"type": int, "help": "Luca Arbor level (1-40), default unlimited farmland"}))
     cmd("info", "count the cells on each layer", M)
+    cmd("candidates", "rank a seeded generation operation without saving", M, (["operation"], {"type": json.loads}),
+        (["--count"], {"type": int, "default": 3}))
+    cmd("analyze", "check door connections and regional load", M)
+    cmd("blueprint", "capture a rectangle for stamp", M, (["--region"], {"required": True}))
     cmd("check", "check the building rules", M)
     cmd("build", "run operations from a JSON file, or - for standard input", M, (["file"], {}), dry)
     for op in shapes.OPS:
@@ -61,8 +79,9 @@ def main(argv=None):
         (["--turn"], {"type": int, "default": 0, "help": "0-3, quarter turns"}), (["-o", "--out"], {}))
     cmd("undo", "take back the last change", M)
     cmd("redo", "bring back an undone change", M)
+    cmd("package", "save printable construction sheets, shopping list and PetitMaker files in a zip", M)
     cmd("export", "write a file PetitMaker can import", M)
-    cmd("import", "read a PetitMaker JSON map (terrain only)", M, (["file"], {}))
+    cmd("import", "read a PetitMaker v3 JSON map", M, (["file"], {}))
     cmd("view", "open the 2D and 3D viewer in a browser", (["map"], {"nargs": "?"}), (["--port"], {"type": int, "default": 8420}),
         (["--no-open"], {"action": "store_true", "help": "only start the server"}))
     cmd("mcp", "run the MCP server on standard input and output")
@@ -77,13 +96,17 @@ def main(argv=None):
             return serve(a.map, a.port, not a.no_open)
         if a.cmd == "shapes":
             print(shapes.HELP)
+        elif a.cmd == "catalog":
+            print(json.dumps(catalog.search(a.query, a.offset, a.limit), indent=2))
         elif a.cmd == "list":
             print("\n".join(store.names()) or "No maps yet. Start one with: terra new my-planet")
         elif a.cmd == "new":
-            print(summary(store.Project.create(a.map, a.planet, a.start, a.max_layer)))
+            print(summary(store.Project.create(a.map, a.planet, a.start, a.max_layer, arbor=a.arbor)))
         elif a.cmd == "import":
-            p, left = store.from_petitmaker(a.map, a.file)
-            print(summary(p) + (f"\n{left} objects were left out: this tool holds terrain only." if left else ""))
+            p, _ = store.from_petitmaker(a.map, a.file)
+            print(summary(p))
+            if bad := p.world.check():
+                print(shapes.describe(bad))
         else:
             p = store.Project.open(a.map)
             w = p.world
@@ -99,8 +122,13 @@ def main(argv=None):
                     if any("=" not in o for o in a.options):
                         raise TerraError("Write options as key=value.")
                     ops = [{"op": a.cmd, **{k: value(v) for k, v in (o.split("=", 1) for o in a.options)}}]
-                print("\n".join(p.edit(lambda x: shapes.apply(x, ops), a.dry_run)))
-                print("Dry run: nothing was saved." if a.dry_run else "Saved. Every building rule holds.")
+                print(build(p, ops, a.dry_run))
+            elif a.cmd == "candidates":
+                print(json.dumps(planning.candidates(p, a.operation, a.count), indent=2))
+            elif a.cmd == "analyze":
+                print(json.dumps(planning.analyze(w), indent=2))
+            elif a.cmd == "blueprint":
+                print(json.dumps(editor.capture(w, crop)))
             elif a.cmd == "info":
                 print(summary(p))
             elif a.cmd == "check":
@@ -117,6 +145,9 @@ def main(argv=None):
             elif a.cmd in ("undo", "redo"):
                 p.step(a.cmd == "undo")
                 print(summary(p))
+            elif a.cmd == "package":
+                from . import construction
+                print(construction.write(p))
             elif a.cmd == "export":
                 print(store.to_petitmaker(w))
         return 0

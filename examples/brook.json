@@ -1,0 +1,16 @@
+[
+  {"op":"landscape","rect":[21,21,46,68],"top":6,"seed":1,"density":0},
+  {"op":"place","item":"house","at":[24,53],"turn":0,"color":"red"},
+  {"op":"place","item":"house","at":[31,62],"turn":2,"color":"orange"},
+  {"op":"place","item":"house","at":[51,55],"turn":0,"color":"teal"},
+  {"op":"place","item":"house","at":[46,64],"turn":2,"color":"blue"},
+  {"op":"route","start":[26,59],"end":[55,59],"style":"brick"},
+  {"op":"route","start":[26,54],"end":[26,59],"style":"brick"},
+  {"op":"route","start":[32,63],"end":[32,59],"style":"brick"},
+  {"op":"route","start":[53,56],"end":[53,59],"style":"brick"},
+  {"op":"route","start":[47,65],"end":[47,59],"style":"brick"},
+  {"op":"place","item":"lamp","at":[[36,58],[44,58],[29,60],[55,61],[37,61],[43,61]]},
+  {"op":"place","item":"tree","at":[[33,57],[37,67],[46,62],[48,57],[57,58]],"color":"pink"},
+  {"op":"forest","rect":[20,24,48,61],"density":0.38,"seed":112},
+  {"op":"forest","rect":[21,55,38,14],"density":0.24,"seed":51,"planting":"garden"}
+]
