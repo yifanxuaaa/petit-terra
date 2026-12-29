@@ -3,6 +3,7 @@ import { MapControls } from '../vendor/MapControls.js';
 import { Terrain } from './terrain.js';
 import { Planet } from './scene.js';
 import { Sky } from './sky.js';
+import { Studio } from './studio.js';
 import { Plan } from './plan.js';
 import { shared } from './materials.js';
 
@@ -46,9 +47,11 @@ function setView(to2d) {
     }
   }
   flat = to2d;
+  if (!flat && terrain && planet.t !== terrain) buildScene();
+  if (!flat) $('heat').checked = false;
   $('view2d').hidden = !flat; canvas.style.visibility = flat ? 'hidden' : '';
   $('to2d').setAttribute('aria-pressed', flat); $('to3d').setAttribute('aria-pressed', !flat);
-  plan.draw();
+  plan.draw(); studio.overlay();
 }
 
 function resize() {
@@ -61,15 +64,25 @@ let name = null, turn = 0;
 async function load(next, fresh) {
   const mine = ++turn;
   const r = await fetch(`/api/map/${encodeURIComponent(next)}${fresh ? '' : `?since=${terrain?.stamp ?? ''}`}`);
-  if (r.status === 204 || mine !== turn) return;
+  if (r.status === 204 || mine !== turn || (!fresh && studio.occupied)) return;
   const d = await r.json();
-  if (mine !== turn) return;
+  if (mine !== turn || (!fresh && studio.occupied)) return;
   if (!r.ok) throw new Error(d.error);
-  terrain = new Terrain(d);
-  const from = performance.now(), built = planet?.show(terrain) ?? 0;
-  stats.build = Math.round(performance.now() - from); stats.areas = built;
-  plan.show(terrain); redrawShadows = true;
+  studio.accept(d);
   if (fresh) { name = next; $('maps').value = next; const u = new URL(location); u.searchParams.set('map', next); history.replaceState(null, '', u); home(); }
+}
+
+function render(d) {
+  turn++;
+  terrain = new Terrain(d);
+  if (!flat) buildScene();
+  plan.show(terrain);
+}
+
+function buildScene() {
+  const from = performance.now(), built = planet.show(terrain);
+  stats.build = Math.round(performance.now() - from); stats.areas = built;
+  redrawShadows = true;
 }
 async function listMaps() {
   const names = await (await fetch('/api/maps')).json(), box = $('maps');
@@ -77,7 +90,7 @@ async function listMaps() {
   return names;
 }
 async function watch() {
-  try { const names = await listMaps(); if (name && names.includes(name)) await load(name); if (lost) { lost = false; say(''); } }
+  try { const names = await listMaps(); if (!studio.occupied && name && names.includes(name)) await load(name); if (lost) { lost = false; say(''); } }
   catch { lost = true; say('The map server has stopped. Start it again with: ./terra view'); }
   setTimeout(watch, document.hidden ? 4000 : 1000);
 }
@@ -117,11 +130,32 @@ function frame(now) {
   if (redrawShadows) { renderer.shadowMap.needsUpdate = true; redrawShadows = false; }
   for (const c of planet.chunks.values()) for (const o of c.group.children) if (o.userData.grass) o.visible = far < 170;
   renderer.render(scene, camera);
+  if (studio.rect || studio.cursor || studio.drag) studio.overlay();
 }
 
-$('maps').onchange = (e) => load(e.target.value, true).catch((x) => say(x.message));
+async function openMap(next) {
+  studio.loading = true;
+  studio.buttons();
+  try { await listMaps(); await load(next, true); }
+  catch (error) { $('maps').value = name; say(error.message); }
+  finally { studio.loading = false; studio.buttons(); }
+}
+
+function project(x,y) {
+  if (flat) return [innerWidth/2+(x-plan.x)*plan.scale, innerHeight/2+(y-plan.y)*plan.scale];
+  const f = shared.uFocus.value;
+  const bend = shared.uBend.value*((x-f.x)**2+(y-f.y)**2);
+  const p = new THREE.Vector3(x,terrain.surface(x,y)-bend,y).project(camera);
+  return [(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2];
+}
+
+const studio = new Studio({say, render, open:openMap, setView, project, plan,
+  point:(x,y)=>flat ? plan.toMap(x,y) : pick(x,y)});
+plan.overlay = () => studio.overlay();
+$('maps').onchange = (e) => openMap(e.target.value);
 $('to2d').onclick = () => setView(true); $('to3d').onclick = () => setView(false);
-$('home').onclick = home;
+$('to3d').disabled = !renderer;
+$('home').onclick = () => { if (terrain) home(); };
 $('grid').onchange = (e) => { shared.uGrid.value = e.target.checked ? 1 : 0; plan.grid = e.target.checked; plan.draw(); };
 $('time').oninput = (e) => {
   const h = +e.target.value;
@@ -148,11 +182,11 @@ addEventListener('resize', resize);
 window.terra = { camera, controls, get terrain() { return terrain; }, pick, plan, setView };
 $('time').oninput({ target: $('time') });
 resize();
+if (query.get('view') === '2d' || !renderer) setView(true);
 try {
   const names = await listMaps(), asked = query.get('map');
-  if (!names.length) say('No maps yet. Make one with: ./terra new home --start original');
-  else await load(names.includes(asked) ? asked : names[0], true);
-  if (query.get('view') === '2d' || !renderer) { setView(true); if (terrain) home(); }
+  if (!names.length) say('Choose + to create your first island.');
+  else await openMap(names.includes(asked) ? asked : names[0]);
 } catch (e) { say(e.message); }
 requestAnimationFrame(frame);
 setTimeout(watch, 1000);

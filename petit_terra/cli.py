@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import catalog, render, shapes, store
+from . import catalog, editor, planning, render, shapes, store
 from .world import TOP_LAYER, TerraError
 
 
@@ -65,6 +65,10 @@ def main(argv=None):
         (["--start"], {"default": "flat", "choices": ["flat", "original"]}), (["--max-layer"], {"type": int, "default": TOP_LAYER}),
         (["--arbor"], {"type": int, "help": "Luca Arbor level (1-40), default unlimited farmland"}))
     cmd("info", "count the cells on each layer", M)
+    cmd("candidates", "rank a seeded generation operation without saving", M, (["operation"], {"type": json.loads}),
+        (["--count"], {"type": int, "default": 3}))
+    cmd("analyze", "check door connections and regional load", M)
+    cmd("blueprint", "capture a rectangle for stamp", M, (["--region"], {"required": True}))
     cmd("check", "check the building rules", M)
     cmd("build", "run operations from a JSON file, or - for standard input", M, (["file"], {}), dry)
     for op in shapes.OPS:
@@ -118,6 +122,12 @@ def main(argv=None):
                         raise TerraError("Write options as key=value.")
                     ops = [{"op": a.cmd, **{k: value(v) for k, v in (o.split("=", 1) for o in a.options)}}]
                 print(build(p, ops, a.dry_run))
+            elif a.cmd == "candidates":
+                print(json.dumps(planning.candidates(p, a.operation, a.count), indent=2))
+            elif a.cmd == "analyze":
+                print(json.dumps(planning.analyze(w), indent=2))
+            elif a.cmd == "blueprint":
+                print(json.dumps(editor.capture(w, crop)))
             elif a.cmd == "info":
                 print(summary(p))
             elif a.cmd == "check":

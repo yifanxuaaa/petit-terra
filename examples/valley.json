@@ -1,0 +1,7 @@
+[
+  {"op":"landscape","rect":[21,21,46,68],"top":6,"seed":1},
+  {"op":"settlement","rect":[100,23,45,35],"houses":6,"seed":2,"planting":"garden"},
+  {"op":"river","start":[112,70],"end":[135,107],"width":3,"seed":4},
+  {"op":"route","start":[120,40],"end":[145,88],"style":"stone"},
+  {"op":"forest","rect":[42,96,24,16],"planting":"orchard","density":0.8}
+]

@@ -90,5 +90,6 @@ export class Plan {
       const [a, b] = this.toMap(0, 0), [c, d] = this.toMap(innerWidth, innerHeight);
       for (let y = Math.max(0, b | 0); y < Math.min(t.H, d); y++) for (let x = Math.max(0, a | 0); x < Math.min(t.W, c); x++) if (!t.isBeach(x, y)) g.fillText(t.lv(x, y) + 1, ox + (x + .5) * s, oy + (y + .5) * s);
     }
+    this.overlay?.();
   }
 }

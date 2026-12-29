@@ -6,7 +6,7 @@ import json
 import sys
 import traceback
 
-from . import __version__, catalog, render, shapes, store
+from . import __version__, catalog, editor, planning, render, shapes, store
 from .cli import build, summary
 from .world import TOP_LAYER, TerraError
 
@@ -39,6 +39,12 @@ TOOLS = [
     tool("terra_look", "See a map: a 3D picture (iso), a plan with coordinates (top), or characters (text).",
          {"map": NAME, "view": {"type": "string", "enum": ["iso", "top", "text"], "default": "iso"}, "region": REGION,
           "turn": {"type": "integer", "minimum": 0, "maximum": 3, "default": 0, "description": "Quarter turns of the 3D camera"}}, ["map"], True),
+    tool("terra_generate", "Compare seeded proposals without saving. Pass one ranked op to terra_build to apply.",
+         {"map": NAME, "op": {"type": "object"}, "count": {"type": "integer", "minimum": 1, "maximum": 8}},
+         ["map", "op"], True),
+    tool("terra_analyze", "Find buildings with disconnected entrances, road networks and regional load.",
+         {"map": NAME}, ["map"], True),
+    tool("terra_blueprint", "Capture a rectangle for the stamp operation.", {"map": NAME, "rect": REGION}, ["map", "rect"], True),
     tool("terra_check", "Count the cells on each layer and check every building rule.", {"map": NAME}, ["map"], True),
     tool("terra_undo", "Take back the last change, or bring it back with redo.", {"map": NAME, "redo": {"type": "boolean", "default": False}}, ["map"]),
     tool("terra_import", "Import a PetitMaker v3 JSON document into a new map. Existing maps are never overwritten.",
@@ -71,6 +77,12 @@ def call(name, a):
         issues = p.world.check()
         return words(summary(p) + ("\n" + shapes.describe(issues) if issues else ""))
     p = store.Project.open(a["map"])
+    if name == "terra_generate":
+        return words(json.dumps(planning.candidates(p, a["op"], a.get("count", 3))))
+    if name == "terra_analyze":
+        return words(json.dumps(planning.analyze(p.world)))
+    if name == "terra_blueprint":
+        return words(json.dumps(editor.capture(p.world, a["rect"])))
     if name == "terra_build":
         dry = a.get("dry_run", False)
         if not isinstance(dry, bool):

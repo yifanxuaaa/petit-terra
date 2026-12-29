@@ -1,6 +1,6 @@
 # Petit Terra
 
-A small planet simulator for Petit Planet. You describe shapes, it builds them in layers, and it refuses anything the game's building rules would not allow. It has a command line, a 2D and 3D viewer, and an MCP server, so Claude can use it too. It needs Python 3.10 or newer; the viewer needs a browser with WebGL 2.
+A small planet simulator for Petit Planet. You describe shapes, it builds them in layers, and it refuses anything the game's building rules would not allow. It has a command line, a 2D and 3D editor, and an MCP server, so Claude can use it too. It needs Python 3.10 or newer. WebGL 2 enables the 3D view. The 2D editor also runs without WebGL.
 
 Terrain is land, water, cliffs and waterfalls. Roads, houses, bridges, ramps, trees, flowers and crops stand on top of it. Their models are simple ones of our own, not the game's.
 
@@ -81,7 +81,7 @@ tile with unknown load. The viewer uses simplified models and four road palettes
 Exact catalog art, tabletop stacking and editing individual cut corners are outside
 this release.
 
-## Viewer
+## Interactive editor
 
 ```bash
 ./terra new garden-town
@@ -91,7 +91,38 @@ this release.
 
 `garden-town` is a whole planet traced from a picture; it needs the Hexia planet from Setup.
 
-Drag to move, right-drag to turn, scroll to zoom. The 2D and 3D buttons show the same map. Point at something to read its tile, layer and object. Edits made from the command line or by Claude appear within a second or two. It serves this computer only.
+Run `./terra view` to open the local editor. Choose **+** for a new stand-in island or pick a saved map.
+Drag with **Pan** to move, right-drag in 3D to turn, and scroll to zoom. The plan and 3D view share the same edits.
+
+- **Land**, **Water**, **Road** and **Erase** have freehand, line and rectangle brushes. A stroke saves as one undo step. Hold Shift as you release to preview first. Erase removes objects and roads. Land → clear resets the terrain.
+- **Objects** searches the catalog. Click to preview an object. Compatible objects support rotation and half-tile placement. Bridges and ramps align to nearby banks.
+- **Select** a rectangle, then save a named blueprint or preview clearing the area. Blueprints capture marked terrain heights relative to the lowest selected tile, roads and whole objects. Bare ground is transparent. Pick a rotation and click the destination corner to preview a stamp. The library stays in this browser for this local address.
+- **Layers** shows a read-only section below a chosen height. Select All to resume painting. Numbered locks persist with the map and protect changes from the browser, CLI and MCP, including support repairs and undo. The load overlay labels occupied 16 × 16 areas in the plan. Amber means over 6,000 and red means over 9,000 of 10,000.
+- Use Ctrl/Cmd Z to undo and Ctrl/Cmd Shift Z to redo. Escape cancels a stroke or pending preview. The viewer picks up saved changes from other clients when idle. An outdated preview cannot overwrite a newer save.
+
+## Smart generation
+
+Choose **Create** and drag over open terrain. A settlement lays out cabins facing a plaza with individual paths. A landscape combines a terraced spring, waterfall, river, lake and woodland. Forest and settlement also support garden, orchard and farm planting. For a river or connecting road, drag from the start to the end. A road can start inside a building to use its entrance. Give a river a level or lower outlet.
+
+**Next seed** tries another layout from the original map. Select a previous seed to revisit it. **Apply** saves the preview as one undo step. All generators also work through `terra_build` and the command line.
+
+```bash
+./terra new valley --planet island
+./terra landscape valley rect=21,21,46,68 top=6 seed=1
+./terra settlement valley rect=100,23,45,35 houses=6 seed=2 planting=garden
+./terra river valley start=112,70 end=135,107 width=3 seed=4
+./terra route valley start=120,40 end=145,88 style=stone
+./terra forest valley rect=42,96,24,16 planting=orchard density=0.8
+./terra analyze valley
+./terra view valley
+```
+
+To build the same design as a single undo step, start an empty island and run `./terra build home examples/valley.json`.
+
+Use `./terra candidates home '{"op":"settlement","rect":[20,25,45,35],"houses":4}'` on a map with that area free. It checks three successive seeds by default. Pass `--count` for 1–8.
+The ranking gives up to 40 points for the share of entrances on the largest paved network, 20 for remaining capacity in the busiest region, 20 for spatial balance about the midpoint of the changed area, and 20 for lower estimated work. Work counts terrain changes by height, paving changes and object edits. This heuristic compares similar proposals. It does not simulate character movement or estimate actual construction time.
+
+For portable stamps, `./terra blueprint valley --region 100,23,45,35` prints JSON for the `blueprint` field of a `stamp` operation. Give it an `at` coordinate and a clockwise `turn` from 0 to 3.
 
 ## Plans
 
@@ -103,7 +134,9 @@ Drag to move, right-drag to turn, scroll to zoom. The 2D and 3D buttons show the
 claude mcp add petit-terra -- "$PWD/terra" mcp
 ```
 
-Tools: `terra_catalog`, `terra_new`, `terra_build`, `terra_look` (returns pictures), `terra_check`, `terra_undo`, `terra_import`, `terra_export`, `terra_maps`.
+Use `terra_generate` to rank seeded proposals without saving. Pass a returned operation to `terra_build` to apply it. Use `terra_analyze` for road connectivity and regional load, and `terra_blueprint` to capture a selection.
+
+Other tools include `terra_catalog`, `terra_new`, `terra_build`, `terra_look` (returns pictures), `terra_check`, `terra_undo`, `terra_import`, `terra_export`, `terra_maps`.
 
 ## Rules it enforces
 

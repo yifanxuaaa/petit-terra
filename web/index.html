@@ -11,19 +11,42 @@
 <body>
 <canvas id="view3d" aria-label="3D view of the planet"></canvas>
 <canvas id="view2d" aria-label="2D plan of the planet" hidden></canvas>
-<header>
-  <label>Map <select id="maps"></select></label>
-  <div class="switch" role="group" aria-label="View">
-    <button id="to2d" aria-pressed="false">2D</button><button id="to3d" aria-pressed="true">3D</button>
-  </div>
+<canvas id="ink" aria-hidden="true"></canvas>
+<header class="panel row">
+  <strong class="brand row"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#175c50"/><circle cx="24" cy="11" r="4" fill="#ffda73"/><path fill="#a1dc93" d="M3 23 13 9 23 23Z"/><path fill="#fff9e1" d="m12 23 9-10 11 10Z"/><path d="M9 27h18" stroke="#a1dc93" stroke-width="2" stroke-linecap="round"/></svg> <span>Petit Terra</span></strong>
+  <select id="maps" aria-label="Current map"></select><button id="create" title="New island" aria-label="New island">+</button>
+  <i></i><button id="undo" disabled title="Undo (Ctrl Z)" aria-label="Undo">↶</button><button id="redo" disabled title="Redo (Ctrl Shift Z)" aria-label="Redo">↷</button>
+  <div class="row switch"><button id="to2d" aria-pressed="false">2D</button><button id="to3d" aria-pressed="true">3D</button></div>
 </header>
-<aside>
-  <label>Time of day <input id="time" type="range" min="6" max="20" step="0.25" value="10"><output id="clock">10:00</output></label>
-  <label><input id="grid" type="checkbox"> Show tile grid</label>
-  <label><input id="curve" type="checkbox" checked> Curved horizon</label>
-  <button id="home">Reset view</button>
+<nav class="panel" id="tools" aria-label="Editing tools"></nav>
+<section class="panel card" id="settings" hidden>
+  <div class="row"><h2 id="title"></h2><button id="fold" aria-expanded="true" aria-label="Toggle tool settings">−</button><button class="close" aria-label="Close tool">×</button></div>
+  <div id="fields"></div><p id="hint"></p>
+</section>
+<div id="right" class="panel row">
+  <button id="home" title="Fit map" aria-label="Fit map"></button>
+  <button id="stack" aria-expanded="false" title="Layers and load" aria-label="Layers and load"></button>
+  <button id="display" aria-expanded="false" title="View settings" aria-label="View settings"></button>
+</div>
+<aside class="panel card" id="layers" hidden>
+  <div class="row"><h2>Layers</h2><button class="close" aria-label="Close layers">×</button></div>
+  <label>View up to layer<select id="ceiling"></select></label>
+  <label>Regional load · 2D<input id="heat" type="checkbox"></label>
+  <p id="report"></p><h3>Protect layers</h3><div id="locks"></div>
 </aside>
-<p id="where" aria-live="off">Point at the land to see its tile and layer</p>
+<aside class="panel card" id="options" hidden>
+ <div class="row"><h2>View</h2><button class="close" aria-label="Close view settings">×</button></div>
+ <label>Time of day<output id="clock"></output></label>
+ <input aria-label="Time of day" id="time" type="range" min="6" max="20" step=".25" value="10">
+ <label>Tile grid<input id="grid" type="checkbox"></label>
+ <label>Curved horizon<input id="curve" type="checkbox" checked></label>
+</aside>
+<div id="review" class="panel" hidden>
+  <select id="choices" aria-label="Compare seeds" hidden></select>
+  <div id="summary" aria-live="polite"></div>
+  <div class="row"><button id="cancel">Discard</button><button id="variant">Next seed</button><button id="apply" class="primary">Apply</button></div>
+</div>
+<footer class="panel row"><span id="where">Drag to pan · Scroll to zoom</span><span id="state"></span></footer>
 <p id="note" role="status" hidden></p>
 <script type="module" src="js/main.js"></script>
 </body>

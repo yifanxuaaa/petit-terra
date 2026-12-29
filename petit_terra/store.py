@@ -12,6 +12,7 @@ import tempfile
 from itertools import groupby
 from pathlib import Path
 
+from . import editor
 from .world import GRASS, LAND, NONE, SAND, SEA, TOP_LAYER, WATER, TerraError, World
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -199,6 +200,21 @@ class Project:
     def __init__(self, world: World, undo=None, redo=None):
         self.world, self.undo_stack, self.redo_stack = world, undo or [], redo or []
         self._revision = None
+        self.locks = set()
+
+    @property
+    def revision(self):
+        return self._revision.hex()
+
+    def set_locks(self, layers):
+        if not isinstance(layers, list) or not all(type(n) is int and 1 <= n <= self.world.max_layer for n in layers):
+            raise TerraError("Choose valid layer numbers.")
+        previous, self.locks = self.locks, set(layers)
+        try:
+            self.save()
+        except BaseException:
+            self.locks = previous
+            raise
 
     @classmethod
     def create(cls, name, planet_name="hexia", start="flat", max_layer=TOP_LAYER, replace=False, arbor=None):
@@ -243,6 +259,7 @@ class Project:
         elif d["version"] != 2:
             raise TerraError("This version of Petit Terra cannot read this map.")
         p = cls(w, d["undo"], d["redo"])
+        p.locks = set(d.get("lockedLayers", []))
         p._revision = hashlib.sha256(raw).digest()
         return p
 
@@ -250,7 +267,7 @@ class Project:
         w = self.world
         path = map_path(w.name)
         data = json.dumps({
-            "revision": uuid4().hex, "source": w.source, "arbor": w.arbor,
+            "revision": uuid4().hex, "lockedLayers": sorted(self.locks), "source": w.source, "arbor": w.arbor,
             "format": "petit-terra.map", "version": 2, "name": w.name, "planet": w.planet, "width": w.width, "height": w.height,
             "max_layer": w.max_layer, "chunk_origin": w.chunk_origin, "landmarks": w.landmarks, "zones": pack(w.zones),
             **freeze(w), "undo": self.undo_stack[-UNDO_LIMIT:], "redo": self.redo_stack}, indent=1)
@@ -267,6 +284,7 @@ class Project:
         undo, redo = self.undo_stack, self.redo_stack
         try:
             out = change(w)
+            editor.protect(w, before, self.locks)
             if dry_run:
                 w.restore(before)
             elif w.snapshot() != before:
@@ -283,9 +301,11 @@ class Project:
         if not a:
             raise TerraError(f"There is nothing to {'undo' if back else 'redo'}.")
         w = self.world
-        before = freeze(w)
+        snapshot = w.snapshot()
+        before = freeze_snapshot(snapshot)
         try:
             thaw(w, a[-1])
+            editor.protect(w, snapshot, self.locks)
             b.append(before)
             taken = a.pop()
             try:

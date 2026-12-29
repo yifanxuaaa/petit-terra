@@ -3,14 +3,14 @@ from __future__ import annotations
 
 import math
 
-from . import things
+from . import editor, planning, things
 from .world import DIRS, LAND, NONE, TOP_LAYER, WATER, TerraError, World
 
 HELP = """\
 Coordinates are cells: x grows to the right, y grows downward, both from 0.
 Layers match the game: layer 1 is the ground, layer 10 is the highest.
 
-OPERATIONS (each needs one shape, except cascade)
+BASIC OPERATIONS (use a shape unless the operation takes coordinates)
   fill     layer=N                     flat land at layer N
   raise    by=1                        lift the land by some layers
   lower    by=1                        lower the land by some layers
@@ -384,6 +384,22 @@ KEYS = {"op", "support", "except", "width", *SHAPES}
 OWN = {"fill": {"layer"}, "raise": {"by"}, "lower": {"by"}, "clear": set(), "hill": {"top", "start", "step"}, "mesa": {"top"},
        "water": {"layer"}, "cascade": {"at", "dir", "top", "bottom", "steps", "tread", "run", "pool"},
        "road": {"style"}, "place": {"item", "at", "every", "color", "turn", "span"}, "remove": {"what"}}
+
+
+OPS.update({name: (planning.generate, "none") for name in planning.OPTIONS})
+OWN.update(planning.OPTIONS)
+OPS["stamp"] = (editor.stamp, "none")
+OWN["stamp"] = {"blueprint", "at", "turn"}
+HELP += """
+SMART TOOLS
+  stamp       blueprint={...} at=[x,y] turn=0   place a captured design, rotated clockwise
+  route       start=[x,y] end=[x,y] style=stone crossings=true   connect doors or tiles
+  river       start=[x,y] end=[x,y] width=3 seed=1 meander=0.55
+  settlement  rect=[x,y,w,h] houses=4 seed=1 style=stone density=0.22
+  landscape   rect=[x,y,w,h] top=4 width=3 seed=1 density=0.25
+  forest      rect=[x,y,w,h] density=0.38 seed=1
+  For settlement and forest choose planting=mixed|garden|orchard|farm.
+"""
 
 
 def apply(w: World, ops: list[dict]) -> list[str]:
