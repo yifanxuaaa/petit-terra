@@ -1,7 +1,9 @@
 """Map files, the built-in planets, and exchange with PetitMaker's JSON format."""
 from __future__ import annotations
 
-import datetime
+import hashlib
+from contextlib import contextmanager
+from uuid import uuid4
 import json
 import math
 import os
@@ -30,9 +32,10 @@ def unpack(text: str, size: int) -> list[str]:
         n, star, token = part.partition("*")
         if star and (not n.isdigit() or int(n) > size):
             raise TerraError("The map file has a broken run of cells.")
-        out += [token] * int(n) if star else [part]
-        if len(out) > size:
-            break
+        count = int(n) if star else 1
+        if count < 1 or count > size - len(out):
+            raise TerraError("The map file has a broken run of cells.")
+        out.extend([token if star else part] * count)
     if len(out) != size:
         raise TerraError("The map file does not hold the right number of cells.")
     return out
@@ -85,6 +88,10 @@ def island():
             zones.append(SEA if edge < 3 else SAND if edge < 14 else GRASS)
     marks = [{"id": "center", "x": 79, "y": 64, "width": 20, "height": 27},
              {"id": "harbor", "x": 26.5, "y": 119.5, "width": 16, "height": 20}]
+    # The station is coastal. Its north edge touches sand and its south edge is at sea.
+    for y in range(119, H):
+        for x in range(26, 43):
+            zones[y * W + x] = SAND if y == 119 else SEA
     return World("", "island", W, H, zones, landmarks=marks, chunk_origin=(-15, -23))
 
 
@@ -106,6 +113,8 @@ def planet(name: str, original=False) -> World:
     kind, level = read_petitmaker(d["cells"], W * H)
     for i in range(W * H) if original else w.locked:
         w.kind[i], w.level[i] = kind[i], level[i]
+    if original:
+        w.source["cells"] = d["cells"]
     return w
 
 
@@ -119,7 +128,7 @@ def write(path: Path, text: str):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
     try:
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         os.replace(tmp, path)
     except BaseException:
@@ -128,7 +137,26 @@ def write(path: Path, text: str):
 
 
 def freeze(w) -> dict:
-    return {"terrain": pack_terrain(w.kind, w.level), "road": pack(w.road), "items": [dict(i) for i in w.items]}
+    return freeze_snapshot(w.snapshot())
+
+
+def freeze_snapshot(snapshot):
+    kind, level, road, items = snapshot
+    return {"terrain": pack_terrain(kind, level), "road": pack(road), "items": items}
+
+
+def upgrade_items(w):
+    """v1 plans placed bridges from the first gap tile and had one generic cabin."""
+    from . import things
+    cabins = iter(things.CABINS)
+    for item in w.items:
+        if item["kind"] == "house":
+            item["catalog"] = next(cabins, things.ALIASES["house"])
+        elif item["kind"] in ("bridge", "ramp"):
+            aligned = things.align(w, item, True, item.get("span"))
+            if aligned:
+                item.update(aligned)
+    w.refresh()
 
 
 def thaw(w, state):
@@ -138,17 +166,44 @@ def thaw(w, state):
     w.kind, w.level = unpack_terrain(state["terrain"], size)
     w.road = [int(r) for r in unpack(state["road"], size)] if state.get("road") else [0] * size
     w.items = [dict(i) for i in state.get("items", [])]
-    w.refresh()
+    if state.get("legacy"):
+        upgrade_items(w)
+    else:
+        w.refresh()
+
+
+@contextmanager
+def map_lock(path):
+    """Serialize the revision check and replace, even across independent CLI processes."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield  # closing releases the lock, including on failure
+
+
+def fingerprint(path):
+    try:
+        return hashlib.sha256(path.read_bytes()).digest()
+    except FileNotFoundError:
+        return None
 
 
 class Project:
     """One saved map with its undo history."""
     def __init__(self, world: World, undo=None, redo=None):
         self.world, self.undo_stack, self.redo_stack = world, undo or [], redo or []
+        self._revision = None
 
     @classmethod
-    def create(cls, name, planet_name="hexia", start="flat", max_layer=TOP_LAYER, replace=False):
-        if map_path(name).exists() and not replace:
+    def create(cls, name, planet_name="hexia", start="flat", max_layer=TOP_LAYER, replace=False, arbor=None):
+        prior = fingerprint(map_path(name))
+        if prior is not None and not replace:
             raise TerraError(f"A map called {name} already exists. Pick another name.")
         if start not in ("flat", "original"):
             raise TerraError('start must be "flat" or "original".')
@@ -157,49 +212,91 @@ class Project:
         w = planet(planet_name, start == "original")
         if (tallest := max(w.level) + 1) > max_layer:
             raise TerraError(f"This planet's original land reaches layer {tallest}. Use start=flat or a higher max_layer.")
-        w.name, w.max_layer = name, max_layer
+        if arbor is not None and (type(arbor) is not int or not 1 <= arbor <= 40):
+            raise TerraError("Arbor level must be 1 to 40 or omitted for unlimited plots.")
+        w.name, w.max_layer, w.arbor = name, max_layer, arbor
         p = cls(w)
+        p._revision = prior
         p.save()
         return p
 
     @classmethod
     def open(cls, name):
         try:
-            d = json.loads(map_path(name).read_text())
+            raw = map_path(name).read_bytes()
+            d = json.loads(raw)
+            if d.get("name") != name or d.get("format") != "petit-terra.map":
+                raise TerraError("This file does not match the requested map.")
         except FileNotFoundError:
             raise TerraError(f"There is no map called {name}. Maps: {', '.join(names()) or 'none yet'}.") from None
         n = d["width"] * d["height"]
         kind, level = unpack_terrain(d["terrain"], n)
         w = World(d["name"], d["planet"], d["width"], d["height"], [int(z) for z in unpack(d["zones"], n)], kind, level,
                   d["landmarks"], tuple(d["chunk_origin"]), d["max_layer"], [int(r) for r in unpack(d["road"], n)] if d.get("road") else [], d.get("items", []))
-        return cls(w, d["undo"], d["redo"])
+        w.source = d.get("source", {})
+        w.arbor = d.get("arbor")
+        if d.get("version", 1) == 1:
+            upgrade_items(w)
+            for state in d["undo"] + d["redo"]:
+                if isinstance(state, dict):
+                    state["legacy"] = True
+        elif d["version"] != 2:
+            raise TerraError("This version of Petit Terra cannot read this map.")
+        p = cls(w, d["undo"], d["redo"])
+        p._revision = hashlib.sha256(raw).digest()
+        return p
 
     def save(self):
         w = self.world
-        write(map_path(w.name), json.dumps({
-            "format": "petit-terra.map", "version": 1, "name": w.name, "planet": w.planet, "width": w.width, "height": w.height,
+        path = map_path(w.name)
+        data = json.dumps({
+            "revision": uuid4().hex, "source": w.source, "arbor": w.arbor,
+            "format": "petit-terra.map", "version": 2, "name": w.name, "planet": w.planet, "width": w.width, "height": w.height,
             "max_layer": w.max_layer, "chunk_origin": w.chunk_origin, "landmarks": w.landmarks, "zones": pack(w.zones),
-            **freeze(w), "undo": self.undo_stack[-UNDO_LIMIT:], "redo": self.redo_stack}, indent=1))
+            **freeze(w), "undo": self.undo_stack[-UNDO_LIMIT:], "redo": self.redo_stack}, indent=1)
+        with map_lock(path):
+            if fingerprint(path) != self._revision:
+                raise TerraError("This map changed since it was opened. Reload it and retry the edit.")
+            write(path, data)
+            self._revision = hashlib.sha256(data.encode()).digest()
 
     def edit(self, change, dry_run=False):
         """Run change(world); keep the result as one undo step."""
         w = self.world
-        before = freeze(w)
-        out = change(w)
-        if not dry_run and freeze(w) != before:
-            self.undo_stack.append(before)
-            self.redo_stack = []
-            self.save()
-        return out
+        before = w.snapshot()
+        undo, redo = self.undo_stack, self.redo_stack
+        try:
+            out = change(w)
+            if dry_run:
+                w.restore(before)
+            elif w.snapshot() != before:
+                self.undo_stack, self.redo_stack = (undo + [freeze_snapshot(before)])[-UNDO_LIMIT:], []
+                self.save()
+            return out
+        except BaseException:
+            w.restore(before)
+            self.undo_stack, self.redo_stack = undo, redo
+            raise
 
     def step(self, back=True):
         a, b = (self.undo_stack, self.redo_stack) if back else (self.redo_stack, self.undo_stack)
         if not a:
             raise TerraError(f"There is nothing to {'undo' if back else 'redo'}.")
         w = self.world
-        b.append(freeze(w))
-        thaw(w, a.pop())
-        self.save()
+        before = freeze(w)
+        try:
+            thaw(w, a[-1])
+            b.append(before)
+            taken = a.pop()
+            try:
+                self.save()
+            except BaseException:
+                a.append(taken)
+                b.pop()
+                raise
+        except BaseException:
+            thaw(w, before)
+            raise
 
 
 def names():
@@ -207,30 +304,10 @@ def names():
 
 
 def to_petitmaker(w: World) -> Path:
-    if w.planet == "island":
-        raise TerraError("PetitMaker only knows Hexia and Taffeh, so a map on the stand-in island cannot be exported.")
-    cells = pack("_" if k == NONE else f"t{k}:{v}" for k, v in zip(w.kind, w.level))
-    path = MAPS / "exports" / f"{w.name}.petitmaker.json"
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-    write(path, json.dumps({"format": "petitmaker.map", "version": 3, "templateId": w.planet, "cells": cells, "objects": [], "metadata": {"savedAt": now}}))
-    return path
+    from .exchange import write as export_map
+    return export_map(w)
 
 
 def from_petitmaker(name, file) -> tuple[Project, int]:
-    """Import a PetitMaker JSON save. Returns the project and how many objects were left out."""
-    if map_path(name).exists():
-        raise TerraError(f"A map called {name} already exists. Pick another name.")
-    try:
-        d = json.loads(Path(file).expanduser().read_text())
-    except (OSError, ValueError) as e:
-        raise TerraError(f"Cannot read {file}: {e}") from None
-    if not isinstance(d, dict) or d.get("version") != 3 or not isinstance(d.get("cells"), str):
-        raise TerraError("That is not a version 3 PetitMaker map. Open it in PetitMaker and export it again.")
-    if d.get("templateId") not in ("hexia", "tafa"):
-        raise TerraError("Only maps on Hexia or Taffeh can be imported.")
-    w = planet(d["templateId"])
-    w.name = name
-    w.kind, w.level = read_petitmaker(d["cells"], w.width * w.height)
-    p = Project(w)
-    p.save()
-    return p, len(d.get("objects") or [])
+    from .exchange import read
+    return read(name, file)

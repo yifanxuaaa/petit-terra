@@ -1,0 +1,870 @@
+id,category,width,height,load,limit,rotate,traits
+bridge-floradise,bridge,2,1,225,0,0,halfStep
+bridge-iron,bridge,2,1,100,0,0,halfStep
+bridge-light-wood,bridge,2,1,100,0,0,halfStep
+bridge-park-arch,bridge,2,1,175,0,0,halfStep
+bridge-plank,bridge,1,1,150,0,0,halfStep
+bridge-retro-arch,bridge,2,1,175,0,0,halfStep
+bridge-suspension,bridge,2,1,225,0,0,halfStep
+bridge-teak,bridge,2,1,100,0,0,halfStep
+building-bamboo-cabin,building,4,5,600,1,1,beach coatingSupport
+building-boat-cabin,building,4,5,600,1,1,beach coatingSupport
+building-fluorite-cabin,building,4,5,600,1,1,beach coatingSupport
+building-forest-cabin,building,4,5,600,1,1,beach coatingSupport
+building-myhouse,building,5,5,500,1,1,beach coatingSupport
+building-orchard-cabin,building,4,5,600,1,1,beach coatingSupport
+building-peach-cabin,building,4,5,600,1,1,beach coatingSupport
+building-pine-cabin,building,4,5,600,1,1,beach coatingSupport
+building-plush-cabin,building,4,5,600,1,1,beach coatingSupport
+building-starbay-cabin,building,4,5,600,1,1,beach coatingSupport
+building-sunset-cabin,building,4,5,600,1,1,beach coatingSupport
+building-wave-cabin,building,4,5,600,1,1,beach coatingSupport
+crop-blueberry,crop,1,1,200,0,0,
+crop-cabbage,crop,1,1,200,0,0,
+crop-carrot,crop,1,1,200,0,0,
+crop-corn,crop,1,1,200,0,0,
+crop-cucumber,crop,1,1,200,0,0,
+crop-dragon-fruit,crop,1,1,200,0,0,
+crop-eggplant,crop,1,1,200,0,0,
+crop-garlic,crop,1,1,200,0,0,
+crop-melon,crop,1,1,200,0,0,
+crop-passion-fruit,crop,1,1,200,0,0,
+crop-pepper,crop,1,1,200,0,0,
+crop-pineapple,crop,1,1,200,0,0,
+crop-potato,crop,1,1,200,0,0,
+crop-rice,crop,1,1,200,0,0,
+crop-strawberry,crop,1,1,200,0,0,
+crop-tomato,crop,1,1,200,0,0,
+crop-wheat,crop,1,1,200,0,0,
+decoration-amberfall-blue-gems,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-amberfall-blue-gemstones,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-amberfall-green-gems,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-amberfall-green-gemstones,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-amberfall-pink-gems,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-amberfall-pink-gemstones,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-amberfall-red-gems,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-amberfall-red-gemstones,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-amberfall-yellow-gems,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-amberfall-yellow-gemstones,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-aquaponics-grow-bed,decoration,1,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-archiboo-warning-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-art-studio-doodle-board,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-art-studio-landscape-easel,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-art-studio-paint-jar-set,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-art-studio-palette,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-avocuddle-experimental-planter-box,decoration,2,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-azure-fluorite-arch,outdoor,3,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-azure-mattock-in-the-stone,outdoor,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-bamboo-stream-water-feature,outdoor,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-baridi-crochet-rug,decoration,3,3,100,0,1,beach coatingSupport halfStep rug
+decoration-bazaar-castle-decoration,outdoor,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-bazaar-cottage-decoration,decoration,1,1,250,0,1,beach coatingSupport halfStep mixed table
+decoration-bazaar-magic-plushie,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed table
+decoration-bazaar-melody-post,decoration,1.5,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-bazaar-note-railing,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-bazaar-popcorn-maker,decoration,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-bazaar-stage,decoration,2.5,2,175,0,1,beach coatingSupport halfStep mixed
+decoration-bizarre-crop-fair-statue,outdoor,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-blue-daisy-kettle,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-blue-globe,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-bow-tied-cat,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-bright-skies-tea-set,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-bronze-daikabutomaru-statue,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-building-block-set,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-buttercup-diatomite-bath-mat,decoration,2,1,100,0,1,beach coatingSupport halfStep rug
+decoration-bygone-age-scented-candle,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-caramel-pudding-bin,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-cherrywood-floor-mirror,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-cherrywood-planet-box,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-clementine-tea-set,decoration,1,1,150,0,1,beach coatingSupport halfStep mixed table
+decoration-cloudherders-veil-drapery,decoration,3,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-collision-warning-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-colorful-balloon-set-3,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-concrete-utility-pole,decoration,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-country-wind-turbine,decoration,1,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-crane-of-longevity-calligraphy-set,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-cream-recycling-bin,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-crowd-barrier,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-cuddly-nook-camper,decoration,2,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-cuddly-nook-plushie-basket,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-cuddly-nook-plushie-stand,decoration,2,2,150,0,1,beach coatingSupport halfStep mixed
+decoration-daisy-rug,decoration,3,3,100,0,1,beach coatingSupport halfStep rug
+decoration-daisy-teapot-set,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed table
+decoration-dark-phone-booth,decoration,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-darkwood-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-dawning-dew-shampoo-basket,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-ebony-green-floral-rug,decoration,2,1,100,0,1,beach coatingSupport halfStep rug
+decoration-eco-tank,decoration,1,1,1400,0,1,beach coatingSupport halfStep mixed table
+decoration-emerald-garden-arch,outdoor,2,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-emerald-garden-gazebo,outdoor,2,2,400,0,1,beach coatingSupport halfStep mixed
+decoration-ev-charging-station,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-farm-scarecrow,decoration,1,1,250,0,1,beach coatingSupport halfStep
+decoration-flame-warning-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-arch,outdoor,3,0.5,250,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-blossom-shade,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-dessert-stand,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-floradise-echo-stone,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-jumbo-balloon,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-letter-box,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-floradise-potted-plant,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-floradise-signpost,decoration,1,1,325,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-stage,outdoor,5,5,350,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-streetlamp,utility,1,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-tent,decoration,2,2,225,0,1,beach coatingSupport halfStep mixed
+decoration-floradise-wishing-fountain,outdoor,2,2,250,0,1,beach coatingSupport halfStep mixed
+decoration-floral-patchwork-kitty,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-floral-patchwork-pillow-pile,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-floral-patchwork-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-fluffy-clouds-pillow-pile,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-fluffy-clouds-plushie,decoration,2,1.5,175,0,1,beach coatingSupport halfStep mixed
+decoration-fluffy-clouds-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-fluffy-snow-birdie,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-fluffy-snow-duckie,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-fluffy-snow-mushie,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-fluffy-snowhill-arch,outdoor,3,0.5,100,0,1,beach coatingSupport halfStep mixed
+decoration-fluffy-snowhill-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep
+decoration-fluffy-snowhill-fountain,outdoor,1,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-fluffy-yeti,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-fluffy-yeti-standee,decoration,2,0.5,100,0,1,beach coatingSupport halfStep mixed
+decoration-food-fair-cart,decoration,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-food-fair-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-fresh-honey-beehive,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-giant-crop-fair-statue,outdoor,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-ginkgo-rosette-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-golden-daikabutomaru-statue,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-golden-savanna-campfire-fish-rack,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-golden-savanna-expedition-pack,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-golden-savanna-map-stand,decoration,2,0.5,150,0,1,beach coatingSupport halfStep mixed
+decoration-golden-savanna-tent,decoration,2,2,150,0,1,beach coatingSupport halfStep mixed
+decoration-good-eats-lightbox-sign,decoration,2,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-grainharvesters-golden-stalk-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-grainharvesters-haystacks,decoration,2,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-grainharvesters-parasol,decoration,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-grainharvesters-silo,decoration,2,2,350,0,1,beach coatingSupport halfStep mixed
+decoration-grainharvesters-streetlamp,utility,1,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-grainharvesters-wheat-barrel,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-grainharvesters-wheat-bouquet,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-gray-coffee-cup,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-green-pitch-floodlight,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-green-pitch-portable-toilet,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-green-street-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-green-street-patio-umbrella,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-greenhouse-grow-bed,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-greenhouse-growing-bench,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-greenhouse-planter-box,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-greenhouse-potting-soil-bags,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-handmade-black-cat-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-handmade-blue-capybara-plushie,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed table
+decoration-handmade-calico-cat-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-handmade-gentleman-cat-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-handmade-ginger-cat-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-handmade-ginger-tabby-cat-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-handmade-gray-cat-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-handmade-pink-capybara-plushie,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed table
+decoration-handmade-siamese-cat-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-handmade-tabby-cat-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-harborlight-navigation-chart,decoration,2,0.5,100,0,1,beach coatingSupport halfStep mixed
+decoration-harvest-basket,decoration,1,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-harvest-produce-pile,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed table
+decoration-harvestsong-grow-bed,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-hedge-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-hexia-blossom-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-hexia-meadow-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-holiday-bucket,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-holiday-fishing-boat,outdoor,2,1,275,0,1,beach coatingSupport halfStep water
+decoration-holiday-fishing-net-rack,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-holiday-parasol,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-holiday-pitcher,outdoor,1.5,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-holiday-refreshment-tray,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-holiday-seafood-crates,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-holiday-signpost,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-holiday-special-beverage-barrel,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-icy-fluorite-crystal-set,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-icy-fluorite-gemstone-set,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-icy-fluorite-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-iron-daikabutomaru-statue,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-jolly-game-piece-1,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-jolly-game-piece-2,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-jolly-game-piece-3,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-jolly-game-piece-4,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-koin-bank,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-laneway-chain-barrier,outdoor,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-laneway-green-bird-bath,outdoor,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-laneway-green-postbox,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-laneway-iron-fence,outdoor,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-laneway-iron-trash-can,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-laneway-signpost,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-laneway-streetlamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-large-eco-aquarium,decoration,2,1,500,0,1,beach coatingSupport halfStep mixed
+decoration-large-eco-terrarium,decoration,1.5,1,450,0,1,beach coatingSupport halfStep mixed
+decoration-large-tidepool-aquarium,decoration,2,1,500,0,1,beach coatingSupport halfStep mixed
+decoration-left-turn-sign,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-leisurely-pause-lotus-lantern,utility,1,1,100,0,1,beach coatingSupport halfStep water
+decoration-leisurely-pause-octagonal-well,outdoor,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-leisurely-pause-patio-umbrella,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-leisurely-pause-skiff,outdoor,2,1,100,0,1,beach coatingSupport halfStep water
+decoration-leisurely-pause-stove,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-leisurely-pause-streetlamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-leisurely-pause-tea-stove,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-leisurely-pause-wooden-bucket,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-lightning-warning-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-lost-and-found-box-tower,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-low-stone-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-maizeglow-floor-mirror,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-march-plum-rug,decoration,2,1,100,0,1,beach coatingSupport halfStep rug
+decoration-marigold-rug,decoration,2,1,100,0,1,beach coatingSupport halfStep rug
+decoration-meadow-nap-tent,decoration,3,3,250,0,1,beach coatingSupport halfStep mixed
+decoration-medium-eco-aquarium,decoration,1,1,500,0,1,beach coatingSupport halfStep mixed
+decoration-medium-eco-terrarium,decoration,1,1,425,0,1,beach coatingSupport halfStep mixed
+decoration-medowlyns-first-handmade-plushie,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed table
+decoration-metal-lightbox-stand,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-moonlit-crane-plum-pavilion,outdoor,4,4,225,0,1,beach coatingSupport halfStep mixed
+decoration-mushroom-meadow-floor-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-music-tile-do,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-music-tile-do-high,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-music-tile-fa,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-music-tile-la,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-music-tile-mi,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-music-tile-re,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-music-tile-so,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-music-tile-ti,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-mutated-crop-fair-statue,outdoor,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-nelumbra-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-no-archiboo-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-no-boating-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-no-howling-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-no-pedestrians-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-no-picking-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-oldtown-utility-pole,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-omni-tome,decoration,2,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-open-weave-basket,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-paper-boat-lantern,outdoor,1,1,100,0,1,beach coatingSupport halfStep water
+decoration-patchwork-plant-plushie,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-patchwork-puppy-plushie,decoration,2,1.5,175,0,1,beach coatingSupport halfStep mixed
+decoration-peach-grove-master-pond,outdoor,2,2,200,0,1,beach coatingSupport halfStep mixed
+decoration-peach-grove-master-water-vat,outdoor,2,2,225,0,1,beach coatingSupport halfStep mixed
+decoration-pepper-streetlamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-persimmon-crowned-capybara,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed table
+decoration-pinecone-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep
+decoration-pink-white-ceramic-cup,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-pink-windowview-calendar,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-pitchside-barrier,decoration,2,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-planette-globe,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-plum-perched-crane-rock,outdoor,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-pristine-floor-mirror,decoration,1,1,100,0,1,beach coatingSupport halfStep
+decoration-pufferfish-teacup,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-quill-pen-astrology-book,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-radiant-star-camp-crate,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-radiant-star-camp-wagon,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-radiant-star-campfire,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-radiant-star-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-radiant-star-jar,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed table
+decoration-radiant-star-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-radiant-star-streetlamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-radiant-star-tent,decoration,2,2,200,0,1,beach coatingSupport halfStep mixed
+decoration-rattan-basket,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-reading-room-book-stack,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-reading-room-notebook,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-red-fire-hydrant,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-red-phone-booth,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-red-traffic-cone,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-red-vending-machine,decoration,1.5,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-redcap-grove-cascading-fountain,outdoor,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-redcap-grove-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-research-telescope,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-right-turn-sign,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-rustic-dog-house,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-safety-barricade,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-sandstone-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-seaside-popcorn-cart,decoration,1,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-seaside-serenade-music-stand,decoration,1,1,100,0,1,beach coatingSupport halfStep
+decoration-seaside-serenade-rug,decoration,3,2,100,0,1,beach coatingSupport halfStep rug
+decoration-shimmering-porcelain-tea-cup,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-silver-daikabutomaru-statue,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-simple-brazier-stand,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-simple-floating-platform,outdoor,1,1,100,0,1,halfStep water
+decoration-small-eco-aquarium,decoration,1,1,500,0,1,beach coatingSupport halfStep mixed table
+decoration-small-eco-terrarium,decoration,1,1,425,0,1,beach coatingSupport halfStep mixed table
+decoration-small-tidepool-aquarium,decoration,1,1,500,0,1,beach coatingSupport halfStep mixed table
+decoration-snowcone-plushie,decoration,1,1,225,0,1,beach coatingSupport halfStep mixed table
+decoration-snowlit-plum-hot-spring,outdoor,4,4,300,0,1,beach coatingSupport halfStep mixed
+decoration-snowmelt-umbrella-stand,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-decorative-door,decoration,2,0.5,150,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-floor-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-fountain,outdoor,2,2,100,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-gazebo,outdoor,3,3,250,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-globe,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-large-planter,outdoor,1,1,500,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-plushie-set,decoration,1,0.5,150,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-selfie-frame,decoration,2,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-sprouting-star-wheelbarrow,decoration,1,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-star-string-lights,decoration,3,1,250,0,1,beach coatingSupport halfStep mixed
+decoration-stargazer-telescope,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-stay-alert-sign,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-stone-garden-balustrade,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-stone-garden-go-board-set,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-stone-garden-key-pattern-paving,decoration,3,3,100,0,1,beach coatingSupport halfStep rug
+decoration-stone-garden-mossy-rock,outdoor,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-stone-garden-pagoda-lantern,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-stone-garden-pond,outdoor,2,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-stone-garden-rockery,outdoor,2,2,125,0,1,beach coatingSupport halfStep mixed
+decoration-stone-garden-square-gate-wall,outdoor,3,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-stop-info-board,decoration,1,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-straight-ahead-sign,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-street-cardboard-box,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-street-dumpster,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-street-info-board,decoration,2,0.5,100,0,1,beach coatingSupport halfStep mixed
+decoration-street-leaf-pile,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-street-mailbox,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-street-signpost,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-street-trash-bags,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-street-vending-machine,decoration,1,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-sunbeam-pot,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-sunflower-ceramic-vase,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-sunflower-fountain,outdoor,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-sunflower-garden-arbor,outdoor,3,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-sunflower-mosaic-pool,outdoor,2.5,2,200,0,1,beach coatingSupport halfStep mixed
+decoration-sunflower-patio-umbrella,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-sunflower-streetlamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-sunflower-two-handled-ceramic-vase,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-sunflower-well,outdoor,1,1,175,0,1,beach coatingSupport halfStep mixed
+decoration-sunset-sandscape-bottle,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-supermarket-shopping-cart,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-taffeh-fullbloom-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-taffeh-wildbloom-rug,decoration,2,2,100,0,1,beach coatingSupport halfStep rug
+decoration-this-way-sign,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-traditional-incense-burner,decoration,1,1,175,0,1,beach coatingSupport halfStep mixed table
+decoration-traffic-light,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-tv-shopping-billboard,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-u-turn-sign,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-urban-street-blue-container,decoration,3,2,225,0,1,beach coatingSupport halfStep mixed
+decoration-urban-trash-can,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed
+decoration-vintage-red-mailbox,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed
+decoration-wheatfield-windmill,decoration,2,2,375,0,1,beach coatingSupport halfStep mixed
+decoration-whimsical-storybook,decoration,1,1,125,0,1,beach coatingSupport halfStep mixed table
+decoration-white-porcelain-lotus-tea-set,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-wildgrass,greenery,1,1,100,0,1,beach coatingSupport halfStep
+decoration-wildwood-bonfire,decoration,2,2,175,0,1,beach coatingSupport halfStep mixed
+decoration-windwhisper-creek-waterwheel,outdoor,2,3,225,0,1,beach coatingSupport halfStep mixed
+decoration-winter-jasmine-tissue-box,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed table
+decoration-winter-plum-crane-incense-burner,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-wonderland-dream-gate,decoration,2,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-wonderland-dream-sentinel,decoration,2,1,225,0,1,beach coatingSupport halfStep mixed
+decoration-wooden-a-frame-chalkboard,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+decoration-wooden-crossroads-signpost,decoration,1,1,150,0,1,beach coatingSupport halfStep mixed
+decoration-wooden-daikabutomaru-statue,decoration,1,1,200,0,1,beach coatingSupport halfStep mixed table
+decoration-wooden-trash-can,decoration,1,1,100,0,1,beach coatingSupport halfStep mixed
+facility-pavilion,facility,4,6,575,1,1,beach coatingSupport
+facility-shop,facility,7,7,725,1,1,beach coatingSupport
+fixture-bluewood-pegboard-divider,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+fixture-carved-wooden-screen,fixture,2,1,150,0,1,beach coatingSupport halfStep mixed
+fixture-daisy-privacy-screen,fixture,1,1,100,0,1,beach coatingSupport halfStep mixed
+fixture-darkwood-pegboard-divider,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+fixture-golden-bamboo-screen,fixture,2,1,125,0,1,beach coatingSupport halfStep mixed
+fixture-light-wooden-divider,fixture,1,1,100,0,1,beach coatingSupport halfStep mixed
+fixture-lightwood-pegboard-divider,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+fixture-nelumbra-screen,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+fixture-rustic-bluewood-divider,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+fixture-rustic-darkwood-divider,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+fixture-rustic-lightwood-divider,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+fixture-rustic-wooden-divider,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+fixture-wooden-pegboard-divider,fixture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+flower-adonis,flora,1,1,75,0,0,growsOnPlantable
+flower-adonis-red,flora,1,1,75,0,0,growsOnPlantable
+flower-adonis-white,flora,1,1,75,0,0,growsOnPlantable
+flower-agapanthus,flora,1,1,75,0,0,growsOnPlantable
+flower-agapanthus-blue,flora,1,1,75,0,0,growsOnPlantable
+flower-agapanthus-white,flora,1,1,75,0,0,growsOnPlantable
+flower-amaryllis,flora,1,1,75,0,0,growsOnPlantable
+flower-amaryllis-orange,flora,1,1,75,0,0,growsOnPlantable
+flower-amaryllis-white,flora,1,1,75,0,0,growsOnPlantable
+flower-bellflower,flora,1,1,75,0,0,growsOnPlantable
+flower-bellflower-cyan,flora,1,1,75,0,0,growsOnPlantable
+flower-bellflower-yellow,flora,1,1,75,0,0,growsOnPlantable
+flower-canna-gold,flora,1,1,75,0,0,growsOnPlantable
+flower-canna-red,flora,1,1,75,0,0,growsOnPlantable
+flower-canna-yellow,flora,1,1,75,0,0,growsOnPlantable
+flower-dahlia,flora,1,1,75,0,0,growsOnPlantable
+flower-dahlia-cyan,flora,1,1,75,0,0,growsOnPlantable
+flower-dahlia-orange,flora,1,1,75,0,0,growsOnPlantable
+flower-daisy,flora,1,1,75,0,0,growsOnPlantable
+flower-daisy-cyan,flora,1,1,75,0,0,growsOnPlantable
+flower-daisy-yellow,flora,1,1,75,0,0,growsOnPlantable
+flower-lily,flora,1,1,75,0,0,growsOnPlantable
+flower-lily-cyan,flora,1,1,75,0,0,growsOnPlantable
+flower-lily-yellow,flora,1,1,75,0,0,growsOnPlantable
+flower-petunia,flora,1,1,75,0,0,growsOnPlantable
+flower-petunia-red,flora,1,1,75,0,0,growsOnPlantable
+flower-petunia-white,flora,1,1,75,0,0,growsOnPlantable
+flower-portulaca-purple,flora,1,1,75,0,0,growsOnPlantable
+flower-portulaca-white,flora,1,1,75,0,0,growsOnPlantable
+flower-portulaca-yellow,flora,1,1,75,0,0,growsOnPlantable
+flower-protea,flora,1,1,75,0,0,growsOnPlantable
+flower-protea-purple,flora,1,1,75,0,0,growsOnPlantable
+flower-protea-red,flora,1,1,75,0,0,growsOnPlantable
+flower-rose,flora,1,1,75,0,0,growsOnPlantable
+flower-rose-blue,flora,1,1,75,0,0,growsOnPlantable
+flower-rose-cyan,flora,1,1,75,0,0,growsOnPlantable
+flower-sunflower,flora,1,1,75,0,0,growsOnPlantable
+flower-sunflower-green,flora,1,1,75,0,0,growsOnPlantable
+flower-sunflower-red,flora,1,1,75,0,0,growsOnPlantable
+flower-violet,flora,1,1,75,0,0,growsOnPlantable
+flower-violet-cyan,flora,1,1,75,0,0,growsOnPlantable
+flower-violet-pink,flora,1,1,75,0,0,growsOnPlantable
+furniture-afternoon-faceted-sideboard,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-afternoon-garden-table,furniture,1,1,175,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-agarwood-six-drawer-chest,furniture,1.5,1,200,0,1,beach coatingSupport halfStep mixed
+furniture-art-studio-desk,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-art-studio-fabric-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-art-studio-storage-cart,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-avocuddle-corner-cabinet,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-avocuddle-lounge-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-avocuddle-toolkit,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed table
+furniture-azure-vein-sofa,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed
+furniture-baridi-credenza,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-baridi-loveseat,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-baridi-shelf,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-baridi-woven-armchair,furniture,1,1,175,0,1,beach coatingSupport halfStep mixed
+furniture-baridi-woven-round-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-baridi-woven-side-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-bazaar-chair,furniture,1,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-bazaar-stall,furniture,2,1,250,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-blue-white-stripe-wooden-sofa,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-brass-pagoda-stand,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-breezy-bloom-dining-table,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-bus-shelter,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-cloudherders-chair,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-cloudherders-handicraft-table,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-cloudherders-hatmaking-chest,furniture,1,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-cloudherders-lounger,furniture,1.5,2,575,0,1,beach coatingSupport halfStep mixed
+furniture-cocoa-cookie-cabinet,furniture,2,1,125,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-construction-rack,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-corn-armchair,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-crystal-display-case,furniture,2,1,150,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-daisy-cushioned-chair,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-daisy-flower-stand,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-daisy-sideboard,furniture,1.5,1,150,0,1,beach coatingSupport halfStep mixed
+furniture-daisy-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-darkwood-corner-cabinet,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-dawning-dew-long-sideboard-cabinet,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-dawning-dew-shelf,furniture,1,1,175,0,1,beach coatingSupport halfStep mixed
+furniture-daydream-folding-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-double-cheese-sideboard,furniture,2,1,125,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-dusky-pink-geometric-sideboard,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-fabricart-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-firstlight-kitchen-island,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-firstlight-prep-counter,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-firstlight-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-floradise-blossom-chair,furniture,2,1.5,125,0,1,beach coatingSupport halfStep mixed
+furniture-floradise-blossom-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-floradise-hanging-chair,furniture,1,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-floradise-rocking-chair,furniture,1,2.5,200,0,1,beach coatingSupport halfStep mixed
+furniture-floral-fabricart-sofa,furniture,3,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-floral-patchwork-armchair,furniture,1.5,1,150,0,1,beach coatingSupport halfStep mixed
+furniture-floral-patchwork-coffee-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-floral-patchwork-kitty-pouf,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-floral-patchwork-sofa,furniture,2.5,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-floral-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-florium-gift-sled,furniture,1,2,225,0,1,beach coatingSupport halfStep mixed
+furniture-florium-secret-bench,furniture,3,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-fluffy-clouds-coffee-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-fluffy-clouds-kitty-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-fluffy-clouds-sofa,furniture,2.5,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-fluffy-sled,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-flutterling-round-coffee-table,furniture,1,1,150,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-food-stall,furniture,2,1,150,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-fresh-start-cherry-bed,furniture,1.5,2.5,375,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-dark-nightstand,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-fresh-start-floral-bed,furniture,1.5,2.5,375,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-green-diamond-bed,furniture,1.5,2.5,375,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-ink-gray-bed,furniture,1.5,2.5,125,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-ink-gray-nightstand,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-fresh-start-ink-gray-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-lavender-bed,furniture,1.5,2.5,125,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-lavender-nightstand,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-fresh-start-lavender-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-light-nightstand,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-fresh-start-mint-bed,furniture,1.5,2.5,100,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-mint-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-orange-bed,furniture,1.5,2.5,125,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-orange-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-sky-blue-bed,furniture,1.5,2.5,125,0,1,beach coatingSupport halfStep mixed
+furniture-fresh-start-sky-blue-nightstand,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-fresh-start-sky-blue-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-general-store-corner-counter,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-general-store-counter,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-general-store-display-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed table
+furniture-general-store-drink-crate,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed table
+furniture-general-store-freezer,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-general-store-magazine-rack,furniture,1,1,150,0,1,beach coatingSupport halfStep mixed
+furniture-general-store-shelf,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-general-store-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-ginkgo-leaf-bench,furniture,2,1,150,0,1,beach coatingSupport halfStep mixed
+furniture-glacial-cloudstone-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-glowspire-armchair,furniture,1,1,200,0,1,beach coatingSupport halfStep mixed
+furniture-glowspire-round-seat,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-glowspire-round-side-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-glowspire-round-table,furniture,2,2,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-grainharvesters-bench,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-grainharvesters-chair,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-grainharvesters-sundown-swing,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-grainharvesters-table,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-grand-opening-box-sofa,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-green-pitch-team-bench,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed
+furniture-greenhouse-plant-stand,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-greenhouse-potting-bench,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-greenhouse-shelf,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-harborlight-charging-bookcase,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-harborlight-patrol-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-harborlight-patrol-desk,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-harmonic-speaker-table,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-harvest-cart,furniture,2,1,150,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-harvestsong-bamboo-bed,furniture,1.5,2.5,275,0,1,beach coatingSupport halfStep mixed
+furniture-harvestsong-bamboo-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-harvestsong-tea-table,furniture,1,1,225,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-heirloom-weapon-rack,furniture,2,1,150,0,1,beach coatingSupport halfStep mixed
+furniture-holiday-darkwood-stall,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-holiday-lounger,furniture,1,2,150,0,1,beach coatingSupport halfStep mixed
+furniture-holiday-thatched-stall,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-icy-fluorite-sofa,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-laneway-iron-bench,furniture,2,1,150,0,1,beach coatingSupport halfStep mixed
+furniture-laneway-iron-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-laneway-iron-round-table,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-lazy-day-cubby-shelf,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-leisurely-pause-bamboo-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-leisurely-pause-lotus-scroll-stand,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-leisurely-pause-tea-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-lunar-farside-ball-chair,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-maizeglow-bed,furniture,1.5,2.5,125,0,1,beach coatingSupport halfStep mixed
+furniture-maizeglow-round-table,furniture,2,2,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-maizeglow-square-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-maizeglow-wooden-bedside-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-maizeglow-wooden-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-maizeglow-wooden-desk,furniture,2,1,175,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-maizeglow-wooden-square-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-marble-square-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-meadow-bloom-sofa,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed
+furniture-moonlit-crane-scroll-stand,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-mushwood-round-table,furniture,2,2,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-mushwood-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-mysterious-scholars-desk,furniture,2,1,175,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-naturalist-bookshelf,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-nelumbra-bench,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-nelumbra-round-table,furniture,2,2,175,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-nelumbra-scroll-stand,furniture,2,1,175,0,1,beach coatingSupport halfStep mixed
+furniture-nelumbra-shelf,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-nelumbra-sofa,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-nelumbra-tea-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-ornate-blossom-low-cabinet,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-palm-breeze-rattan-side-table,furniture,1,1,150,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-park-bench,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-peach-grove-master-bench,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-pink-bunny-bean-bag,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-pink-long-sofa,furniture,2,1,300,0,1,beach coatingSupport halfStep mixed
+furniture-pink-toolbox,furniture,1,1,175,0,1,beach coatingSupport halfStep mixed table
+furniture-pink-white-corner-cabinet,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-plumerest-hanging-chair,furniture,1.5,1.5,250,0,1,beach coatingSupport halfStep mixed
+furniture-radiant-moon-chair,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed
+furniture-radiant-star-bench,furniture,2,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-radiant-star-camp-chair,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-radiant-star-camp-table,furniture,2,1,125,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-rattan-armchair,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-rattan-round-table,furniture,2,2,100,0,1,beach coatingSupport halfStep tableTop
+furniture-reading-room-bookends,furniture,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+furniture-reading-room-bookshelf,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-reading-room-desk,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-reading-room-large-bookcase,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-reading-room-locker-unit,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-reading-room-lounge-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-reading-room-small-bookcase,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-red-oak-cushioned-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-red-panda-cushioned-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-redcap-grove-bookshelf,furniture,2,1,175,0,1,beach coatingSupport halfStep mixed
+furniture-redcap-grove-display-stand,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-redcap-grove-kitchen-counter,furniture,2,1,175,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-redcap-grove-round-table,furniture,2,2,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-redcap-grove-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-refined-mahogany-long-table,furniture,2,1,200,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-retro-long-storage-cabinet,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-rounded-wooden-stand,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-rustic-mahogany-low-table,furniture,1,1,200,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-sapientia-saeculorum-chair,furniture,1.5,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-scarletwood-display-shelf,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-scent-of-early-summer-round-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep
+furniture-seaside-serenade-pearl-chest,furniture,1,1,200,0,1,beach coatingSupport halfStep
+furniture-simple-rattan-cushion,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-snowmelt-bookcase,furniture,2,1,150,0,1,beach coatingSupport halfStep mixed
+furniture-snowmelt-bookstand,furniture,1,1,175,0,1,beach coatingSupport halfStep mixed
+furniture-spring-bloom-round-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-sprouting-star-bench,furniture,3,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-sprouting-star-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-sprouting-star-round-table,furniture,2,2,125,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-stone-garden-bench,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-stone-garden-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-stone-garden-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-street-public-seating,furniture,3,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-striped-beach-lounger,furniture,1.5,2,300,0,1,beach coatingSupport halfStep mixed
+furniture-summer-vine-garden-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-sunflower-coffee-table,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-sunflower-glow-sofa,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-sunflower-lounger,furniture,1,2,225,0,1,beach coatingSupport halfStep mixed
+furniture-sunflower-woven-hanging-chair,furniture,1.5,1.5,225,0,1,beach coatingSupport halfStep mixed
+furniture-supermarket-basket-stand,furniture,1,1,125,0,1,beach coatingSupport halfStep mixed
+furniture-supermarket-beverage-cooler,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-supermarket-checkout-counter,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-supermarket-shelf,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-teak-garden-lounger,furniture,1.5,2,275,0,1,beach coatingSupport halfStep mixed
+furniture-whimsical-plush-stool,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-white-wrought-iron-chair,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-wildwinds-bed,furniture,1.5,2.5,175,0,1,beach coatingSupport halfStep mixed
+furniture-wildwinds-sofa,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed
+furniture-wildwinds-terrarium,furniture,2,1,225,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-winter-plum-bath-towel-rack,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-winter-plum-desk,furniture,2,1,100,0,1,beach coatingSupport halfStep mixed tableTop
+furniture-winter-plum-floor-cushion,furniture,1,1,100,0,1,beach coatingSupport halfStep mixed
+furniture-woodland-desk,furniture,2,1,125,0,1,beach coatingSupport halfStep mixed tableTop
+greenery-autumn-reed-thicket,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed
+greenery-cheery-sproutling-pot,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed table
+greenery-colorful-daisy-box,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-colorful-king-protea-box,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-colorful-lily-box,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-colorful-mooncycle-rose-box,greenery,1,1,550,0,1,beach coatingSupport halfStep mixed
+greenery-colorful-petunia-box,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-colorful-sunflower-box,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-colorful-winter-adonis-box,greenery,1,1,450,0,1,beach coatingSupport halfStep mixed
+greenery-connected-blessings-flowerbox,greenery,1,1,150,0,1,beach coatingSupport halfStep mixed
+greenery-floradise-flower-basket,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-floradise-topiary,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-fluffy-snowhill-pine,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed
+greenery-fragrant-flower-vase,greenery,1,1,107.1,0,1,beach coatingSupport halfStep table
+greenery-fragrant-flowerbox-1,greenery,1,1,150,0,1,beach coatingSupport halfStep mixed
+greenery-fragrant-flowerbox-2,greenery,1,1,150,0,1,beach coatingSupport halfStep mixed
+greenery-fragrant-flowerbox-3,greenery,1,1,150,0,1,beach coatingSupport halfStep mixed
+greenery-fragrant-flowerbox-5,greenery,1,1,150,0,1,beach coatingSupport halfStep mixed
+greenery-frosted-ivy-potted-plant,greenery,1,1,125,0,1,beach coatingSupport halfStep mixed
+greenery-golden-savanna-tumbleweed,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed table
+greenery-greenhouse-monstera,greenery,1,1,150,0,1,beach coatingSupport halfStep mixed
+greenery-laneway-pedestal-planter,greenery,1,1,125,0,1,beach coatingSupport halfStep mixed
+greenery-leisurely-pause-lotus-bowl,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-maizeglow-potted-plant,greenery,1,1,125,0,1,beach coatingSupport halfStep mixed
+greenery-peach-grove-master-potted-plant,greenery,1,1,225,0,1,beach coatingSupport halfStep mixed
+greenery-potted-amaryllis,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-bellflower,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-dahlia,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-daisy,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-king-protea,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-lily,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-mooncycle-rose,greenery,1,1,275,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-petunia,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-potted-sunflower,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-violet,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-potted-winter-adonis,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-spring-meadow-patch,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed
+greenery-street-potted-plant,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed
+greenery-street-shrub-planter,greenery,2,1,100,0,1,beach coatingSupport halfStep mixed
+greenery-two-tone-potted-amaryllises,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-two-tone-potted-bellflowers,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-two-tone-potted-dahlias,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-two-tone-potted-daisies,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-two-tone-potted-king-proteas,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-two-tone-potted-lilies,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-two-tone-potted-mooncycle-roses,greenery,1,1,300,0,1,beach coatingSupport halfStep mixed table
+greenery-two-tone-potted-petunias,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-two-tone-potted-sunflowers,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-two-tone-potted-violets,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed table
+greenery-two-toned-potted-winter-adonis,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-verdant-black-ceramic-planter,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed table
+greenery-verdant-bloom-topiary,greenery,1,1,125,0,1,beach coatingSupport halfStep mixed
+greenery-verdant-guardian-topiary,greenery,1,1,200,0,1,beach coatingSupport halfStep mixed
+greenery-watering-can-cacti,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed table
+greenery-winter-plum-miniature-landscape,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed
+greenery-yellowbloom-potted-cactus,greenery,1,1,100,0,1,beach coatingSupport halfStep mixed table
+other-amira-table,other,4,4,100,0,1,beach coatingSupport halfStep mixed
+other-composter,other,2,1,0,0,1,beach coatingSupport halfStep
+other-cooking-counter,other,2,1,400,0,1,beach coatingSupport halfStep
+other-diy-bench,other,2,1,225,0,1,beach coatingSupport halfStep mixed
+other-epistolarians-desk-set,other,2,1,500,0,1,beach coatingSupport halfStep mixed
+other-large-trading-rack,other,1,1,100,0,1,beach coatingSupport halfStep mixed
+other-medium-trading-rack,other,1,1,100,0,1,beach coatingSupport halfStep mixed
+other-small-trading-rack,other,1,1,100,0,1,beach coatingSupport halfStep
+outdoor-rustic-wooden-fence,outdoor,1,1,100,0,1,beach coatingSupport halfStep
+outdoor-stone-garden-basic-wall,outdoor,1,1,100,0,1,beach coatingSupport halfStep
+outdoor-vaulting-grace-fountain,outdoor,1,1,200,0,1,beach coatingSupport halfStep
+path-blue-board,road,1,1,0,0,0,
+path-classic-basketweave-brick,road,1,1,0,0,0,
+path-classic-mosaic-brick,road,1,1,0,0,0,
+path-cobblestone,road,1,1,0,0,0,
+path-diamond-mosaic-brick,road,1,1,0,0,0,
+path-fan-shaped-brick,road,1,1,0,0,0,
+path-farmland,road,1,1,0,0,0,farmland
+path-farmland-crop,road,1,1,0,0,0,farmland
+path-floral-brick,road,1,1,0,0,0,
+path-flower-meadow,road,1,1,0,0,0,plantable
+path-garden-stone,road,1,1,0,0,0,plantable
+path-geometric-terracotta,road,1,1,0,0,0,
+path-green-board,road,1,1,0,0,0,
+path-herringbone-clay-brick,road,1,1,0,0,0,
+path-lattice-red-brick,road,1,1,0,0,0,
+path-maizeglow-brick,road,1,1,0,0,0,
+path-overgrown-dirt,road,1,1,0,0,0,plantable
+path-park-stone,road,1,1,0,0,0,plantable
+path-patterned-tile,road,1,1,0,0,0,
+path-pink-board,road,1,1,0,0,0,
+path-radiant-star-stone,road,1,1,0,0,0,
+path-retro-block,road,1,1,0,0,0,
+path-rustic-dirt,road,1,1,0,0,0,plantable
+path-seaside-wave,road,1,1,0,0,0,
+path-simple-brick,road,1,1,0,0,0,
+path-simple-flowerbed,road,1,1,0,0,0,plantable
+path-square-brick,road,1,1,0,0,0,
+path-tilled-soil,road,1,1,0,0,0,plantable
+path-urban-asphalt,road,1,1,0,0,0,
+path-wavy-terracotta,road,1,1,0,0,0,
+path-yellow-board,road,1,1,0,0,0,
+plant-agave,flora,1,1,75,0,0,growsOnPlantable
+plant-azalea,flora,1,1,75,0,0,growsOnPlantable
+plant-bird-of-paradise,flora,1,1,75,0,0,growsOnPlantable
+plant-desert-rose,flora,1,1,75,0,0,growsOnPlantable
+plant-gardenia,flora,1,1,75,0,0,growsOnPlantable
+plant-nandina,flora,1,1,75,0,0,growsOnPlantable
+print-field-arc,road,1,1,0,0,1,
+print-field-corner,road,1,1,0,0,1,
+print-field-cross,road,1,1,0,0,1,
+print-field-junction,road,1,1,0,0,1,
+print-field-line,road,1,1,0,0,1,
+print-flight-aqua-airport,road,1,1,0,0,1,
+print-flight-aqua-goal,road,1,1,0,0,1,
+print-flight-aqua-route,road,1,1,0,0,1,
+print-flight-blue-airport,road,1,1,0,0,1,
+print-flight-blue-goal,road,1,1,0,0,1,
+print-flight-blue-route,road,1,1,0,0,1,
+print-flight-jump-1,road,1,1,0,0,1,
+print-flight-jump-2,road,1,1,0,0,1,
+print-flight-jump-3,road,1,1,0,0,1,
+print-flight-jump-4,road,1,1,0,0,1,
+print-flight-jump-5,road,1,1,0,0,1,
+print-flight-jump-6,road,1,1,0,0,1,
+print-flight-orange-airport,road,1,1,0,0,1,
+print-flight-orange-goal,road,1,1,0,0,1,
+print-flight-orange-route,road,1,1,0,0,1,
+print-flight-pink-airport,road,1,1,0,0,1,
+print-flight-pink-goal,road,1,1,0,0,1,
+print-flight-pink-route,road,1,1,0,0,1,
+print-leaves-autumn,road,1,1,0,0,1,
+print-leaves-spring,road,1,1,0,0,1,
+print-leaves-summer,road,1,1,0,0,1,
+print-leaves-winter,road,1,1,0,0,1,
+ramp-fluorite-steps,ramp,2,3,100,0,0,halfStep
+ramp-grassy,ramp,2,3,150,0,0,halfStep
+ramp-green-steps,ramp,2,3,175,0,0,halfStep
+ramp-light-stair,ramp,2,3,100,0,0,halfStep
+ramp-moss-ramp,ramp,2,3,100,0,0,halfStep
+ramp-park-steps,ramp,2,3,100,0,0,halfStep
+ramp-plank,ramp,1,3,100,0,0,halfStep
+ramp-retro-steps,ramp,2,3,100,0,0,halfStep
+ramp-teak-stair,ramp,2,3,100,0,0,halfStep
+shrub,flora,1,1,75,0,0,growsOnPlantable
+tree-apple,tree,1,1,375,0,0,growsOnPlantable
+tree-apple-sapling,tree,1,1,375,0,0,growsOnPlantable
+tree-avocado,tree,1,1,350,0,0,growsOnPlantable
+tree-avocado-sapling,tree,1,1,350,0,0,growsOnPlantable
+tree-bamboo,tree,1,1,400,0,0,growsOnPlantable
+tree-bamboo-sapling,tree,1,1,400,0,0,growsOnPlantable
+tree-baobab,tree,1,1,275,0,0,growsOnPlantable
+tree-baobab-sapling,tree,1,1,275,0,0,growsOnPlantable
+tree-cactus,tree,1,1,400,0,0,growsOnPlantable
+tree-cactus-sapling,tree,1,1,400,0,0,growsOnPlantable
+tree-dragonblood,tree,1,1,325,0,0,growsOnPlantable
+tree-dragonblood-sapling,tree,1,1,325,0,0,growsOnPlantable
+tree-fir,tree,1,1,200,0,0,growsOnPlantable
+tree-fir-sapling,tree,1,1,200,0,0,growsOnPlantable
+tree-flame,tree,1,1,300,0,0,growsOnPlantable
+tree-flame-sapling,tree,1,1,300,0,0,growsOnPlantable
+tree-ginkgo,tree,1,1,300,0,0,growsOnPlantable
+tree-ginkgo-sapling,tree,1,1,300,0,0,growsOnPlantable
+tree-mango,tree,1,1,350,0,0,growsOnPlantable
+tree-mango-sapling,tree,1,1,350,0,0,growsOnPlantable
+tree-peach,tree,1,1,300,0,0,growsOnPlantable
+tree-peach-sapling,tree,1,1,300,0,0,growsOnPlantable
+tree-plum,tree,1,1,400,0,0,growsOnPlantable
+tree-plum-sapling,tree,1,1,400,0,0,growsOnPlantable
+tree-welcoming-pine,tree,1,1,300,0,0,growsOnPlantable
+tree-welcoming-pine-sapling,tree,1,1,300,0,0,growsOnPlantable
+utility-baridi-woven-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-bazaar-coffee-machine,utility,1,1,250,0,1,beach coatingSupport halfStep mixed
+utility-bazaar-tent-floor-lamp,utility,1,1,225,0,1,beach coatingSupport halfStep mixed table
+utility-blue-mosaic-porcelain-bathtub,utility,2,1,125,0,1,beach coatingSupport halfStep mixed
+utility-chestnut-ceramic-toilet,utility,1,1,200,0,1,beach coatingSupport halfStep mixed
+utility-coopip-stand-microphone,utility,1,1,275,0,1,beach coatingSupport halfStep mixed
+utility-daisy-grandfather-clock,utility,1,1,300,0,1,beach coatingSupport halfStep mixed
+utility-dawning-dew-bathtub,utility,2,1,175,0,1,beach coatingSupport halfStep mixed
+utility-dawning-dew-sink,utility,1,1,125,0,1,beach coatingSupport halfStep mixed
+utility-ebony-standing-tv,utility,1,1,200,0,1,beach coatingSupport halfStep mixed
+utility-echoes-of-yesterday-record-player,utility,1,1,300,0,1,beach coatingSupport halfStep mixed table
+utility-emerald-garden-lush-hour-flowerbed,utility,2,2,400,0,1,beach coatingSupport halfStep mixed
+utility-firefly-night-ground-light,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-firstlight-dual-door-fridge,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-fish-shaped-punching-bag,utility,1,1,150,0,1,beach coatingSupport halfStep mixed
+utility-flashing-tire-lamp,utility,1,0.5,100,0,1,beach coatingSupport halfStep mixed
+utility-floradise-bathtub,utility,2,1,125,0,1,beach coatingSupport halfStep mixed
+utility-floradise-gramophone,utility,1,1,200,0,1,beach coatingSupport halfStep mixed
+utility-floradise-seesaw,utility,3,1,200,0,1,beach coatingSupport halfStep mixed
+utility-floral-shower-curtain,utility,2,1,125,0,1,beach coatingSupport halfStep mixed
+utility-fluffy-snowhill-lantern,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-glasswing-table-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-golden-orb-floor-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-golden-savanna-camping-lantern,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-green-pitch-goal,utility,3,1,100,0,1,beach coatingSupport halfStep mixed
+utility-green-pitch-podium-no-1,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-green-pitch-podium-no-2,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-green-pitch-podium-no-3,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-green-pitch-scoreboard,utility,1,1,100,0,1,beach coatingSupport halfStep table
+utility-green-pitch-soccer-ball,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-green-pitch-soccer-ball-cart,utility,1,1,125,0,1,beach coatingSupport halfStep mixed
+utility-greenhouse-heat-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-handcrafted-bug-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-harborlight-signal-mood-light,utility,1,0.5,100,0,1,beach coatingSupport halfStep mixed table
+utility-harborlight-water-dispenser,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-hassle-free-robot-vacuum,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-honey-orange-sink,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-laneway-iron-lantern,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-laptop,utility,1,1,200,0,1,beach coatingSupport halfStep mixed table
+utility-lush-summer-table-lamp,utility,1,1,175,0,1,beach coatingSupport halfStep mixed table
+utility-maizeglow-radio,utility,1,1,150,0,1,beach coatingSupport halfStep mixed table
+utility-maizeglow-table-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-memory-candleholder,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-minimalist-microwave,utility,1,1,125,0,1,beach coatingSupport halfStep mixed table
+utility-minimalist-toaster,utility,1,1,200,0,1,beach coatingSupport halfStep mixed table
+utility-minimalist-water-dispenser,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-mocha-tv,utility,1,1,200,0,1,beach coatingSupport halfStep mixed table
+utility-nelumbra-floor-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-peach-grove-master-plum-blossom-poles,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-peach-grove-master-wooden-dummy,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-professional-fill-light,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-professional-projector,utility,1,1,275,0,1,beach coatingSupport halfStep mixed
+utility-rainforest-rhapsody-table-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-reading-room-desk-clock,utility,1,1,300,0,1,beach coatingSupport halfStep mixed table
+utility-redcap-grove-floor-lamp,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-retro-orange-fridge,utility,1,1,150,0,1,beach coatingSupport halfStep mixed
+utility-scented-candlestick,utility,1,1,200,0,1,beach coatingSupport halfStep mixed table
+utility-seaside-pa-speaker,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-seaside-serenade-bathtub,utility,2,1,143.4,0,1,beach coatingSupport halfStep
+utility-seaside-serenade-floor-lamp,utility,1,1,116.4,0,1,beach coatingSupport halfStep
+utility-seaside-serenade-gramophone,utility,1,1,117.6,0,1,beach coatingSupport halfStep table
+utility-snail-candle,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table
+utility-soda-pop-pop-lamp,utility,1,1,125,0,1,beach coatingSupport halfStep mixed
+utility-soft-glow-vintage-table-lamp,utility,1,1,150,0,1,beach coatingSupport halfStep mixed table
+utility-sprouting-star-decorative-light,utility,2,2,225,0,1,beach coatingSupport halfStep mixed
+utility-sprouting-star-pillar-clock,utility,1,1,300,0,1,beach coatingSupport halfStep mixed
+utility-stained-glass-floor-lamp,utility,1,1,150,0,1,beach coatingSupport halfStep mixed
+utility-street-ac-unit,utility,1,1,100,0,1,beach coatingSupport halfStep mixed
+utility-sunbeam-stove,utility,1,1,125,0,1,beach coatingSupport halfStep mixed tableTop
+utility-supermarket-freezer,utility,2,1,100,0,1,beach coatingSupport halfStep mixed
+utility-toasty-heater,utility,1,1,175,0,1,beach coatingSupport halfStep mixed
+utility-under-the-stars-cinema,utility,3,0.5,200,0,1,beach coatingSupport halfStep mixed
+utility-walnut-sink,utility,1,1,150,0,1,beach coatingSupport halfStep mixed
+utility-winter-plum-bathtub,utility,2,1,100,0,1,beach coatingSupport halfStep mixed
+utility-yellow-white-desktop-pc,utility,1,1,300,0,1,beach coatingSupport halfStep mixed table
+utility-yellow-white-pc-tower,utility,1,1,100,0,1,beach coatingSupport halfStep mixed table

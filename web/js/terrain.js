@@ -12,7 +12,16 @@ export class Terrain {
     const digits = (s) => Uint8Array.from(s, Number);
     this.zones = digits(d.zones); this.kind = digits(d.kind); this.level = digits(d.level);
     this.road = digits(d.road); this.items = d.items; this.cover = this.road.slice(); this.owner = new Map();
-    for (const i of this.items) for (let y = i.y; y < i.y + i.size[1]; y++) for (let x = i.x; x < i.x + i.size[0]; x++) { this.owner.set(this.at(x, y), i); if (i.size[0] > 1) this.cover[this.at(x, y)] = 9; }
+    this.surfaces = d.surfaces ?? {};
+    this.loads = d.loads ?? {};
+    for (const i of this.items) {
+      for (let y = Math.floor(i.y); y < i.y + i.size[1]; y++) for (let x = Math.floor(i.x); x < i.x + i.size[0]; x++) {
+        const key = this.at(x, y);
+        if (!this.owner.has(key)) this.owner.set(key, []);
+        this.owner.get(key).push(i);
+        if (i.size[0] > 1) this.cover[key] = 9;
+      }
+    }
     this.shore = this.#shoreHeights();
   }
   inside(x, y) { return x >= 0 && y >= 0 && x < this.W && y < this.H; }
@@ -41,9 +50,14 @@ export class Terrain {
     const i = this.at(x, y), z = this.zones[i];
     const what = this.kind[i] === WATER ? 'water' : this.kind[i] === LAND || z === GRASS ? 'land' : z === SEA ? 'sea' : 'beach';
     // Objects and roads are counted on their own grid, half a tile down and right of the land's.
-    const o = this.inside(ox, oy) && this.owner.get(this.at(ox, oy)), road = this.inside(ox, oy) && this.road[this.at(ox, oy)];
-    const extra = o ? ` · ${o.color ? o.color + ' ' : ''}${o.kind} at x ${o.x}, y ${o.y}` : road ? ` · ${['', 'dirt road', 'brick road', 'stone road', 'farmland'][road]}` : '';
-    return `x ${x}, y ${y} · ${what === 'sea' || what === 'beach' ? what : `layer ${this.level[i] + 1} ${what}`}${extra}`;
+    const owners = this.inside(ox, oy) && this.owner.get(this.at(ox, oy));
+    const o = owners && owners.findLast((item) => px >= item.x + .5 && py >= item.y + .5 &&
+      px < item.x + .5 + item.size[0] && py < item.y + .5 + item.size[1]);
+    const road = this.inside(ox, oy) && this.surfaces[this.at(ox, oy)];
+    const extra = o ? ` · ${o.color ? o.color + ' ' : ''}${o.catalogId ?? o.kind} at x ${o.x}, y ${o.y}` : road ? ` · ${road}` : '';
+    const area = [Math.floor((ox - this.origin[0]) / CHUNK), Math.floor((oy - this.origin[1]) / CHUNK)];
+    const ground = what === 'sea' || what === 'beach' ? what : `layer ${this.level[i] + 1} ${what}`;
+    return `x ${x}, y ${y} · ${ground}${extra} · load ${this.loads[area.join(',')] ?? 0}/10000`;
   }
 
   /** Sand heights at tile corners: a gentle slope from the grass down under the sea. */

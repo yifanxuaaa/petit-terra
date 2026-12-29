@@ -42,6 +42,8 @@ class World:
     max_layer: int = TOP_LAYER
     road: list[int] = field(default_factory=list)
     items: list[dict] = field(default_factory=list)
+    arbor: int | None = None
+    source: dict = field(default_factory=dict, repr=False)
 
     def __post_init__(self):
         n = self.width * self.height

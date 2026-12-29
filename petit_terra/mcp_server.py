@@ -6,8 +6,8 @@ import json
 import sys
 import traceback
 
-from . import __version__, render, shapes, store
-from .cli import summary
+from . import __version__, catalog, render, shapes, store
+from .cli import build, summary
 from .world import TOP_LAYER, TerraError
 
 VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
@@ -21,10 +21,14 @@ def tool(name, about, props, need=(), read=False):
 
 
 TOOLS = [
+    tool("terra_catalog", "Find catalog IDs for place item or road style, with dimensions, limits and load.",
+         {"query": {"type": "string"}, "offset": {"type": "integer", "minimum": 0},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100}}, read=True),
     tool("terra_maps", "List the saved Petit Planet terrain maps.", {}, read=True),
     tool("terra_new", "Start a map on a Petit Planet world, either flat or with the planet's original land.",
          {"map": NAME, "planet": {"type": "string", "enum": ["hexia", "taffeh", "island"], "default": "hexia"},
           "start": {"type": "string", "enum": ["flat", "original"], "default": "flat"},
+          "arbor": {"type": "integer", "minimum": 1, "maximum": 40},
           "max_layer": {"type": "integer", "minimum": 2, "maximum": TOP_LAYER, "default": TOP_LAYER}}, ["map"]),
     tool("terra_build", "Shape the terrain with a list of operations. All of them land together, or none do if the result breaks "
          "a building rule; the reply then says which rule and where. Look at the map with terra_look afterwards.\n\n" + shapes.HELP,
@@ -37,6 +41,8 @@ TOOLS = [
           "turn": {"type": "integer", "minimum": 0, "maximum": 3, "default": 0, "description": "Quarter turns of the 3D camera"}}, ["map"], True),
     tool("terra_check", "Count the cells on each layer and check every building rule.", {"map": NAME}, ["map"], True),
     tool("terra_undo", "Take back the last change, or bring it back with redo.", {"map": NAME, "redo": {"type": "boolean", "default": False}}, ["map"]),
+    tool("terra_import", "Import a PetitMaker v3 JSON document into a new map. Existing maps are never overwritten.",
+         {"map": NAME, "document": {"type": "object"}}, ["map", "document"]),
     tool("terra_export", "Write a file that PetitMaker (petitmaker.cc) can import. Returns its path.", {"map": NAME}, ["map"]),
 ]
 
@@ -52,15 +58,24 @@ def call(name, a):
     schema = spec["inputSchema"]
     if not isinstance(a, dict) or set(a) - set(schema["properties"]) or set(schema["required"]) - set(a):
         raise TerraError(f"{name} takes {', '.join(schema['properties']) or 'nothing'}; it needs {', '.join(schema['required']) or 'nothing'}.")
+    if name == "terra_catalog":
+        return words(json.dumps(catalog.search(**a)))
     if name == "terra_maps":
         return words("\n".join(store.names()) or "No maps yet. Start one with terra_new.")
     if name == "terra_new":
-        return words(summary(store.Project.create(a["map"], a.get("planet", "hexia"), a.get("start", "flat"), a.get("max_layer", TOP_LAYER))))
+        return words(summary(store.Project.create(a["map"], a.get("planet", "hexia"), a.get("start", "flat"), a.get("max_layer", TOP_LAYER), arbor=a.get("arbor"))))
+    if name == "terra_import":
+        if not isinstance(a["document"], dict):
+            raise TerraError("document must be a PetitMaker JSON object.")
+        p, _ = store.from_petitmaker(a["map"], a["document"])
+        issues = p.world.check()
+        return words(summary(p) + ("\n" + shapes.describe(issues) if issues else ""))
     p = store.Project.open(a["map"])
     if name == "terra_build":
-        dry = a.get("dry_run", False) is True
-        notes = p.edit(lambda w: shapes.apply(w, a["ops"]), dry)
-        return words("\n".join(notes) + ("\nDry run: nothing was saved." if dry else "\nSaved. Every building rule holds."))
+        dry = a.get("dry_run", False)
+        if not isinstance(dry, bool):
+            raise TerraError("dry_run must be true or false.")
+        return words(build(p, a["ops"], dry))
     if name == "terra_look":
         view, crop = a.get("view", "iso"), a.get("region")
         if view == "text":

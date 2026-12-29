@@ -8,13 +8,12 @@ This is an unofficial fan project, not affiliated with or endorsed by HoYoverse 
 
 ## Setup
 
-The game's planets, Hexia and Taffeh, are not in this repository. They are read from a PetitMaker checkout beside this folder:
+The stand-in island works with Python alone. Start with `./terra new home --planet island`.
 
-```bash
-git clone https://github.com/Stry233/PetitMaker.git ../PetitMaker
-```
-
-Without it, use the plain stand-in planet: `./terra new home --planet island`.
+For Hexia and Taffeh, set `PETITMAKER_DIR` to a directory containing the two published
+[planet data files](https://github.com/Stry233/PetitMaker/tree/17e7b2399796494978a9c931af9e0a5f897afc1e/src/config/maps)
+at `src/config/maps/hexia.json` and `src/config/maps/tafa.json`. The default directory is
+`../PetitMaker`. No external editor is needed to run the engine.
 
 ## Command line
 
@@ -27,6 +26,60 @@ Without it, use the plain stand-in planet: `./terra new home --planet island`.
 ./terra undo home
 ./terra export home                                      # a file PetitMaker can import
 ```
+
+## Catalog and placement
+
+```bash
+./terra catalog bridge
+./terra catalog path --offset 0 --limit 20
+./terra new village --planet island --arbor 11
+./terra road village style=path-garden-stone rect=28,35,8,1
+./terra place village item=tree-apple at=29,35
+./terra place village item=furniture-park-bench at=36.5,33 turn=E
+./terra water village rect=40,40,3,6
+./terra place village item=bridge-iron at=40,42 --dry-run
+```
+
+Search by category or part of an ID. The catalog lists the unturned size, load,
+rotation support, quantity limit and traits. Use a road ID as a style and any other
+ID as an item. Short names like `home`, `house` and `tree` still work. Each generic
+house takes an available cabin type. Objects marked `halfStep` accept half tiles.
+Only eligible items can stand on sand. A crop adds an automatic plot that leaves with
+it. Use `style=farm` for permanent plots. The optional Arbor level (1–40) sets a plot
+limit. Without a level the plot count is unrestricted.
+
+A bridge can start on a bank or in the gap. Its span counts water or lower tiles,
+with an extra tile in its stored footprint for the bank. Omit the span or direction
+to let the engine fit the crossing. Ramps snap to a one-layer cliff. A blocked
+placement is skipped with a reason. An invalid final state rolls back the batch.
+A dry run previews the result without changing the world or undo stack. A stale
+writer must reload before retrying. Save files now use version 2. Older files and
+undo steps are upgraded in memory when read.
+
+## PetitMaker v3 exchange
+
+```bash
+./terra import visit island.json
+./terra check visit
+./terra export visit
+```
+
+Export writes `maps/exports/visit.petitmaker.json`. The stand-in island travels as a
+custom planet. Built-in saves use the original planet ID and need the planet data
+on import. An untouched v3 map re-exports with the same JSON data. Edited exports
+keep untouched terrain tokens, corner cuts, road records, object IDs, custom
+templates and extra fields. Old checksums, history, statistics, generation settings,
+catalog summaries and provenance are omitted after edits. Keep the original file
+for those sections. Optional sections such as conversations can contain personal
+information. Check a file before sharing it.
+
+Imported cuts and decorative patches are preserved in the file. The simulator uses
+the supporting column for physics. New terrain replaces its old cuts. Object colors
+and short names use a Petit Terra extension that other editors can ignore. Unknown
+objects are retained and flagged by `check`. Their footprint is estimated as one
+tile with unknown load. The viewer uses simplified models and four road palettes.
+Exact catalog art, tabletop stacking and editing individual cut corners are outside
+this release.
 
 ## Viewer
 
@@ -50,7 +103,7 @@ Drag to move, right-drag to turn, scroll to zoom. The 2D and 3D buttons show the
 claude mcp add petit-terra -- "$PWD/terra" mcp
 ```
 
-Tools: `terra_new`, `terra_build`, `terra_look` (returns pictures), `terra_check`, `terra_undo`, `terra_export`, `terra_maps`.
+Tools: `terra_catalog`, `terra_new`, `terra_build`, `terra_look` (returns pictures), `terra_check`, `terra_undo`, `terra_import`, `terra_export`, `terra_maps`.
 
 ## Rules it enforces
 
@@ -59,7 +112,7 @@ Tools: `terra_new`, `terra_build`, `terra_look` (returns pictures), `terra_check
 - Land on layer 5 or higher needs all 8 cells around it to be at most 3 layers lower.
 - Where water drops, the land on both sides must be exactly as high as the water.
 - The row below a waterfall, side banks included, must be one level.
-- Objects need flat, dry grass. They sit half a tile down and right of the land grid, so one more tile to the right and below must be flat too.
+- Most objects need flat, dry ground. They sit half a tile down and right of the land grid, so one more tile to the right and below must be flat too.
 - Trees keep one open tile from other trees and from houses.
 - A bridge crosses a gap of 3 to 6 tiles between banks of equal height. A ramp climbs one layer.
 - Each 16x16 area carries at most 10,000 load.
@@ -67,9 +120,15 @@ Tools: `terra_new`, `terra_build`, `terra_look` (returns pictures), `terra_check
 
 ## Where the facts come from
 
-The rules were written from PetitMaker's published description of the game's rules; no PetitMaker code is used. Hexia and Taffeh are read at run time from a PetitMaker checkout in `../PetitMaker` (or `PETITMAKER_DIR`), whose licence is FSL-1.1-ALv2. Imported maps lose trimmed corners, roads and objects, and exported files carry the terrain only.
+The engine implements [PetitMaker's published building rules](https://github.com/Stry233/PetitMaker/blob/17e7b2399796494978a9c931af9e0a5f897afc1e/docs/spec/rules.md)
+and [v3 map format](https://github.com/Stry233/PetitMaker/blob/17e7b2399796494978a9c931af9e0a5f897afc1e/docs/spec/files.md).
+The [catalog](https://github.com/Stry233/PetitMaker/tree/17e7b2399796494978a9c931af9e0a5f897afc1e/src/config/catalog)
+supplies identifiers, dimensions, placement traits, counts and regional load values
+for interoperability. The two fixed landmarks are separate from the 869 catalog
+entries. PetitMaker is licensed under FSL-1.1-ALv2. No models or icons are bundled.
 
-Tests: `python3 tests/test_terra.py`
+Run `python3 -m unittest discover -s tests` from the project root. Planet-dependent
+tests skip if the original planet data is unavailable.
 
 ## License
 

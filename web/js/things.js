@@ -58,7 +58,11 @@ export class Things {
     const road = buildRoads(t);
     if (road.i.length) { const o = new THREE.Mesh(road.geometry(), roads); o.receiveShadow = true; this.group.add(o); }
     const kinds = new Map(), single = [];
-    for (const i of t.items) { if (SHAPES[i.kind]) kinds.set(i.kind, [...(kinds.get(i.kind) ?? []), i]); else single.push(i); }
+    for (const i of t.items) {
+      if (!SHAPES[i.kind]) { single.push(i); continue; }
+      if (!kinds.has(i.kind)) kinds.set(i.kind, []);
+      kinds.get(i.kind).push(i);
+    }
     for (const [kind, list] of kinds) for (const part of ['own', 'tint']) if (SHAPES[kind][part].length) this.#many(kind, part, list, t);
     const solid = [];
     for (const i of single) solid.push(i.kind === 'bridge' ? bridge(i, t) : i.kind === 'ramp' ? ramp(i, t) : house(i, t));
@@ -73,7 +77,7 @@ export class Things {
     const natural = !['hedge', 'fence', 'bench', 'lamp', 'fountain'].includes(kind);
     list.forEach((i, n) => {
       const r = noise(i.x, i.y), [w, h] = i.size;
-      o.position.set(i.x + .5 + w / 2, t.lv(i.x, i.y), i.y + .5 + h / 2);
+      o.position.set(i.x + .5 + w / 2, i.base, i.y + .5 + h / 2);
       o.rotation.y = natural ? r * 6.28 : -(i.turn ?? 0) * Math.PI / 2;
       o.scale.setScalar(natural ? .92 + noise(i.y, i.x) * .2 : 1); o.updateMatrix();
       mesh.setMatrixAt(n, o.matrix);
@@ -121,6 +125,11 @@ function gable(w, h, d, x, y, z) {
   return new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(Math.PI / 2).translate(x, y, z);
 }
 function house(i, t) {
+  if (i.kind === 'generic') {
+    const [w, h] = i.size;
+    return join([[cube(w * .92, .45, h * .92, 0, .225, 0), COLOR[i.color] ?? '#98765a']])
+      .translate(i.x + .5 + w / 2, i.base, i.y + .5 + h / 2);
+  }
   const turned = (i.turn ?? 0) % 2, w = turned ? i.size[1] : i.size[0], d = turned ? i.size[0] : i.size[1], big = i.kind === 'shop', roof = ROOF[i.color ?? 'orange'], dark = '#' + new THREE.Color(roof).multiplyScalar(.8).getHexString();
   const W0 = w - .8, D = d - 1.5, tall = big ? 2.6 : 2, wall = big ? '#f3dfb8' : '#f7ecd3', p = [];
   p.push([cube(w - .3, .16, d - .3, 0, 0, 0), '#d8c39a'], [cube(W0, tall, D, 0, .14, -.3), wall], [cube(W0 + .06, .3, D + .06, 0, .14, -.3), '#b99b78']);
@@ -130,23 +139,18 @@ function house(i, t) {
   p.push([cube(.86, 1.42, .1, 0, .16, face + .03), '#8b5f3c'], [ball(.05, .26, .85, face + .1, 1, 1), '#f3cf6a'], [cube(1.3, .1, .6, 0, 1.68, face + .3), dark], [cube(1.1, .1, .5, 0, .12, face + .35), '#cbb391']);
   for (const x of [-W0 / 2 + .72, W0 / 2 - .72]) p.push([cube(.8, .74, .08, x, .86, face + .01), '#ffffff'], [cube(.64, .58, .1, x, .94, face + .02), '#a9dcee'], [cube(.8, .2, .24, x, .66, face + .12), '#a87a4e'], [ball(.14, x - .2, .92, face + .14, .8, 1), COLOR.pink], [ball(.14, x + .2, .92, face + .14, .8, 1), COLOR.yellow]);
   if (big) for (let k = 0; k < 8; k++) p.push([cube(W0 / 8, .12, 1, -W0 / 2 + W0 / 16 + k * W0 / 8, 2, face + .5), k % 2 ? '#fff6e4' : roof]);
-  return stand(join(p), i, t.lv(i.x, i.y));
+  return stand(join(p), i, i.base);
 }
 function bridge(i, t) {
-  const turned = (i.turn ?? 0) % 2, w = turned ? i.size[1] : i.size[0], long = (turned ? i.size[0] : i.size[1]) + 1.5, n = Math.round(long / .3), p = [];
-  // Its height comes from the bank just past its end.
-  const bank = turned ? t.lv(i.x - 1, i.y) : t.lv(i.x, i.y - 1), rise = (z) => .08 + .5 * Math.cos(Math.PI * z / long);
+  const turned = (i.turn ?? 0) % 2, w = turned ? i.size[1] : i.size[0], long = turned ? i.size[0] : i.size[1], n = Math.round(long / .3), p = [];
+  const bank = i.base, rise = (z) => .08 + .5 * Math.cos(Math.PI * z / long);
   for (let k = 0; k < n; k++) { const z = (k + .5) / n * long - long / 2; p.push([cube(w, .1, long / n - .04, 0, rise(z), z), k % 2 ? '#c99a62' : '#bb8b55']); }
   for (const x of [-w / 2 + .06, w / 2 - .06]) for (let k = 0; k <= 6; k++) { const z = (k / 6 - .5) * (long - .2); p.push([cube(.13, .72, .13, x, rise(z), z), '#8a6138']); if (k) p.push([cube(.09, .1, long / 6 + .03, x, (rise(z) + rise(z - long / 6)) / 2 + .55, z - long / 12), '#a97a4a']); }
   return stand(join(p), i, bank);
 }
 function ramp(i, t) {
-  // Steps climb from the low end to where the land rises, then a level landing runs on.
-  const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][i.turn ?? 0], turned = (i.turn ?? 0) % 2, w = turned ? i.size[1] : i.size[0], long = turned ? i.size[0] : i.size[1];
-  let x = dx > 0 ? i.x : dx < 0 ? i.x + i.size[0] : i.x, y = dy > 0 ? i.y : dy < 0 ? i.y + i.size[1] : i.y, n = 0;
-  const low = t.lv(x - dx, y - dy);
-  while (n < 4 && t.lv(x, y) === low) { x += dx; y += dy; n++; }
-  const run = Math.max(.5, n - .5), p = [], steps = 5;
+  const turned = (i.turn ?? 0) % 2, w = turned ? i.size[1] : i.size[0], long = turned ? i.size[0] : i.size[1];
+  const low = i.base - 1, run = long - .5, p = [], steps = 5;
   for (let k = 0; k < steps; k++) p.push([cube(w - .24, (k + 1) / steps + .04, run / steps, 0, 0, long / 2 - run * (k + .5) / steps), k % 2 ? '#d5cdb9' : '#c6bda7']);
   if (long > run) p.push([cube(w - .24, .06, long - run, 0, 1, -run / 2), '#cfc6b1']);
   for (const s of [-1, 1]) for (let k = 0; k < steps; k++) p.push([cube(.14, (k + 1) / steps + .16, run / steps + .01, s * (w / 2 - .07), 0, long / 2 - run * (k + .5) / steps), '#a89f8a']);

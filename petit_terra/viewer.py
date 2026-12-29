@@ -20,8 +20,13 @@ def payload(name):
     w = store.Project.open(name).world
     digits = lambda values: "".join(map(str, values))
     return {"name": w.name, "stamp": stamp, "planet": w.planet, "width": w.width, "height": w.height, "maxLayer": w.max_layer,
-            "chunkOrigin": w.chunk_origin, "landmarks": w.landmarks, "zones": digits(w.zones), "kind": digits(w.kind), "level": digits(w.level), "road": digits(w.road),
-            "items": [{**i, "size": things.size(i)} for i in w.items]}
+            "chunkOrigin": w.chunk_origin, "landmarks": w.landmarks, "zones": digits(w.zones),
+            "kind": digits(w.kind), "level": digits(w.level),
+            "road": digits(things.road_tone(code) for code in w.road),
+            "surfaces": {index: things.ROAD_IDS[code] for index, code in enumerate(w.road) if code},
+            "loads": {f"{x},{y}": round(load, 2) for (x, y), load in things.loads(w).items()},
+            "items": [{**i, "kind": things.model(i), "catalogId": things.catalog_id(i),
+                       "size": things.size(i), "base": things.elevation(w, i)} for i in w.items]}
 
 
 class Handler(BaseHTTPRequestHandler):
