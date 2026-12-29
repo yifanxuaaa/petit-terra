@@ -86,6 +86,12 @@ export class Terrain {
       for (let y = 1; y < H; y++) for (let x = 1; x < W; x++) { const i = y * n + x; o[i] = (v[i] * 2 + v[i - 1] + v[i + 1] + v[i - n] + v[i + n]) / 6; }
       v = o;
     }
-    return v.map((s) => s > 0 ? Math.min(SAND_TOP, SEA_LEVEL + s * .075) : Math.max(-2.4, SEA_LEVEL + s * .17));
+    return v.map((s,i)=>{
+      // Modulate the shallow shelf continuously across tile and chunk boundaries.
+      const x=i%(W+1), z=Math.floor(i/(W+1));
+      const ripple=.44*Math.sin(x*.62+z*.31)+.26*Math.cos(z*.91-x*.47);
+      const shelf=s+ripple*Math.max(0,1-Math.abs(s)/4);
+      return shelf>0 ? Math.min(SAND_TOP,SEA_LEVEL+shelf*.075) : Math.max(-2.4,SEA_LEVEL+shelf*.17);
+    });
   }
 }

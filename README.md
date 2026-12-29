@@ -100,6 +100,30 @@ Drag with **Pan** to move, right-drag in 3D to turn, and scroll to zoom. The pla
 - **Layers** shows a read-only section below a chosen height. Select All to resume painting. Numbered locks persist with the map and protect changes from the browser, CLI and MCP, including support repairs and undo. The load overlay labels occupied 16 × 16 areas in the plan. Amber means over 6,000 and red means over 9,000 of 10,000.
 - Use Ctrl/Cmd Z to undo and Ctrl/Cmd Shift Z to redo. Escape cancels a stroke or pending preview. The viewer picks up saved changes from other clients when idle. An outdated preview cannot overwrite a newer save.
 
+## Camera and lighting
+
+Open **View settings** to choose Perspective, Orthographic or Walk. Orthographic keeps parallel edges aligned while editing. Walk starts near the camera target on accessible ground. Drag to look around, move with WASD or arrows, hold Shift to move faster, and press Escape to leave. Paths across bridges and ramps follow the deck. This is a design preview with approximate collisions.
+
+Use the time slider for daylight, sunset and illuminated windows after dark. The renderer respects reduced-motion settings. A link can select a camera with `view=ortho`, `view=walk` or `view=2d` and optionally focus on `focus=x,y,distance`.
+
+## Construction guide
+
+Run these commands with a fresh map name to try a bridge village with two waterfalls.
+
+```bash
+./terra new brook --planet island
+./terra build brook examples/brook.json
+./terra package brook
+./terra view brook
+```
+
+For a closer view open `http://127.0.0.1:8420/?map=brook&focus=41,55,40` on the default port.
+Choose **Build guide** in the editor for the last saved revision. The guide includes a zoning plan, a rotatable exploded view with layer isolation, cumulative terrain sheets, paving runs, numbered placement diagrams by region, and a shopping list. Print the current sheet or the full guide in landscape orientation. If the design changes, reopen the guide to download the new revision.
+
+**Download ZIP**, `./terra package MAP` and `terra_package` produce the same bundle. The CLI and MCP save it under the map folder’s `exports` directory. Extract the ZIP and open `index.html` for the offline guide. It also contains plan and isometric PNGs, the PetitMaker v3 JSON, the construction data, and CSV tables for shopping, objects, roads, terrain and waterfalls. The guide uses the editable map. Extra interchange records retained only for round trips remain in the PetitMaker file.
+
+Start from the flat planet template and preserve fixed landmarks. Coordinates begin at zero in the northwest. X increases east and Y south. Read terrain rows eastward from the stated X and Y, including the first tile. For each layer raise the support tiles before adding water. Heights start at layer 1. Place surfaces and objects on the separate object grid offset by half a tile in both directions. Turns are clockwise from the editor’s default pose. Quantities describe the finished design, without inventory or price assumptions.
+
 ## Smart generation
 
 Choose **Create** and drag over open terrain. A settlement lays out cabins facing a plaza with individual paths. A landscape combines a terraced spring, waterfall, river, lake and woodland. Forest and settlement also support garden, orchard and farm planting. For a river or connecting road, drag from the start to the end. A road can start inside a building to use its entrance. Give a river a level or lower outlet.

@@ -7,6 +7,32 @@ import { LOW, TALL, dress, field, shared, waterMaterial } from './materials.js';
 import { landmark } from './landmarks.js';
 import { Things } from './things.js';
 
+// Bake footprint shadows and warm pools of light in map coordinates once per edit.
+function contactMap(t) {
+  const w=t.W*4,h=t.H*4, pixels=new Uint8Array(w*h*2);
+  function spot(x,y,a,b,channel) {
+    for(let v=Math.max(0,Math.floor((y-b)*4));v<Math.min(h,(y+b)*4);v++)
+      for(let u=Math.max(0,Math.floor((x-a)*4));u<Math.min(w,(x+a)*4);u++) {
+        const d=((u+.5-4*x)/(4*a))**2+((v+.5-4*y)/(4*b))**2, k=2*(v*w+u)+channel;
+        if(d<1) pixels[k]=Math.max(pixels[k],255*(1-d)**2);
+      }
+  }
+  for (const i of t.items) {
+    const [a,b]=i.size,x=i.x+.5+a/2,y=i.y+.5+b/2;
+    if (['bridge','ramp'].includes(i.kind)) continue;
+    spot(x,y,.58+a*.75,.58+b*.75,0);
+    if (i.kind==='lamp') spot(x,y,2.25,2.25,1);
+    if (['house','shop','home','gallery'].includes(i.kind)) {
+      const angle=i.turn*Math.PI/2;
+      spot(x-Math.sin(angle)*a/2,y+Math.cos(angle)*b/2,2.3,2.3,1);
+    }
+  }
+  const tex=new THREE.DataTexture(pixels,w,h,THREE.RGFormat);
+  tex.magFilter=tex.minFilter=THREE.LinearFilter;
+  tex.needsUpdate=true;
+  return tex;
+}
+
 export class Planet {
   constructor(scene) {
     this.root = new THREE.Group();
@@ -33,6 +59,8 @@ export class Planet {
     const old = this.t, same = old && old.W === t.W && old.H === t.H && old.planet === t.planet;
     this.t = t;
     shared.uSize.value.set(t.W, t.H);
+    shared.uOrigin.value.set(...t.origin);
+    this.#texture(shared.uContact, contactMap(t));
     this.#texture(shared.uHeights, field(t.W, t.H, 1, (x, y) => ((t.isWater(x | 0, y | 0) ? t.lv(x | 0, y | 0) - BED : t.isBeach(x | 0, y | 0) ? t.sand(x, y) : t.lv(x | 0, y | 0)) + LOW) / TALL));
     this.#texture(this.tex.uEdge, field(t.W, t.H, 4, (x, y) => this.#toBank(x, y)));
     if (!same) {
@@ -130,11 +158,11 @@ export class Planet {
     return mesh;
   }
 
-  /** Soft spray at the foot of every waterfall. */
+  /** Airborne spray at the foot of every waterfall. */
   #mist() {
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...shared, uPx: { value: 800 } },
       vertexShader: `uniform float uTime, uBend, uPx; uniform vec2 uFocus; attribute vec4 aSeed; varying float vA;
-        void main(){ float k = fract(uTime * (.35 + aSeed.z * .3) + aSeed.w); vec3 p = position; p.xz += aSeed.xy * k * .9; p.y += .1 + k * (1. - k) * 1.5 * (.5 + aSeed.z);
+        void main(){ float k = fract(uTime * (.35 + aSeed.z * .3) + aSeed.w); vec3 p = position; p.xz += aSeed.xy * k * 1.17; p.y += .1 + k * (1. - k) * 2.1 * (.5 + aSeed.z);
         vec2 d = p.xz - uFocus; p.y -= uBend * dot(d, d); vec4 mv = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = uPx * (.22 + k * .5) / -mv.z; vA = (1. - k) * smoothstep(0., .15, k); }`,
       fragmentShader: `uniform vec3 uSunColor, uSky; varying float vA; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(uSunColor * .7 + uSky * .35, smoothstep(1., .1, d) * vA * .38);
         #include <tonemapping_fragment>
@@ -146,7 +174,7 @@ export class Planet {
   }
   #splash() {
     const pos = [], seed = [];
-    for (const c of this.chunks.values()) for (const [x, y, z, nx, nz] of c.splashes) for (let k = 0; k < 9; k++) {
+    for (const c of this.chunks.values()) for (const [x, y, z, nx, nz] of c.splashes) for (let k = 0; k < 17; k++) {
       const r = noise(x + k, z), s = noise(z, x + k * 3) - .5;
       pos.push(x + (nz ? s : 0), y, z + (nx ? s : 0)); seed.push(nx * r + s * .6, nz * r + s * .4, noise(k, x + z), noise(x * k, z));
     }

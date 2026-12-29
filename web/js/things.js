@@ -2,7 +2,7 @@
 // thousands of them cost only a few draw calls.
 import * as THREE from 'three';
 import { Mesh, mix, noise, rgb } from './mesh.js';
-import { dress } from './materials.js';
+import { dress, shared } from './materials.js';
 
 export const COLOR = { green: '#6cbb4c', pink: '#f59fc0', red: '#e2534d', orange: '#f2913d', yellow: '#f7cf46', white: '#fbf7ee', blue: '#6fa8ec', purple: '#a582d8', brown: '#a9784d', teal: '#58b9ae' };
 export const ROAD = [null, '#e6b578', '#c98263', '#a9adac', '#9b6e49'];
@@ -30,11 +30,17 @@ const spots = [[-.26, -.22], [.24, -.27], [0, .02], [-.27, .25], [.27, .24]];
 
 // `own` keeps its colours; `tint` takes the colour of the object.
 const SHAPES = {
-  tree: { own: [[rod(.1, .16, 1.1, 0, 0, 0), BARK]], tint: [[ball(.72, 0, 1.75, 0, .92), W], [ball(.5, .42, 1.42, .16, .9), SHADE], [ball(.5, -.4, 1.45, -.14, .9), SHADE], [ball(.46, -.08, 2.2, .06, .9), W]] },
+  tree: { own: [[rod(.1, .16, 1.1, 0, 0, 0), BARK]], tint: [[ball(.72, 0, 1.75, 0, .92), W], [ball(.5, .42, 1.42, .16, .9), SHADE], [ball(.5, -.4, 1.45, -.14, .9), SHADE], [ball(.46, -.08, 2.2, .06, .9), W],
+    [ball(.31,.22,1.56,.6,.85,1),SHADE],[ball(.38,-.54,1.92,.24,.84,1),W],
+    [ball(.36,.44,2.04,-.25,.92,1),W]] },
   fruit: { own: [[rod(.1, .16, 1.1, 0, 0, 0), BARK], [ball(.74, 0, 1.75, 0, .92), LEAF], [ball(.5, .42, 1.42, .16, .9), '#549c3d'], [ball(.5, -.4, 1.45, -.14, .9), '#549c3d']],
     tint: [[.5, 1.5, .52], [-.45, 1.75, .5], [.1, 2.05, .6], [.72, 1.75, -.1], [-.7, 1.5, -.1], [0, 1.45, -.72]].map(([x, y, z]) => [ball(.13, x, y, z, 1, 1), W]) },
   pine: { own: [[rod(.09, .14, .6, 0, 0, 0), BARK]], tint: [[cone(.74, 1.1, 0, .45, 0), SHADE], [cone(.58, 1, 0, 1.05, 0), W], [cone(.4, .95, 0, 1.65, 0), W]] },
-  flower: { own: [...spots.map(([x, z]) => [rod(.02, .025, .3, x, 0, z, 4), '#4f9a3d']), [ball(.2, 0, .04, 0, .5, 1), '#5fae48']], tint: spots.map(([x, z], i) => [ball(.135, x, .36 + .05 * (i % 2), z, .7, 1), i % 2 ? W : SHADE]) },
+  flower: { own: [...spots.map(([x, z]) => [rod(.02, .025, .3, x, 0, z, 4), '#4f9a3d']), [ball(.2, 0, .04, 0, .5, 1), '#5fae48'],
+    ...spots.map(([x,z],i)=>[ball(.065,x,.385+.05*(i%2),z,.82,0),'#ffcd4d'])], tint: spots.flatMap(([x,z],i) => Array.from({length:5},(_,k) => {
+    const a = k*2*Math.PI/5;
+    return [ball(.079,x+.076*Math.cos(a),.35+.05*(i%2),z+.076*Math.sin(a),.68,0),k%2 ? W : SHADE];
+  })) },
   bush: { own: [], tint: [[ball(.4, 0, .28, 0, .85), W], [ball(.27, .2, .2, .18, .85, 1), SHADE], [ball(.27, -.2, .2, -.16, .85, 1), SHADE]] },
   hedge: { own: [], tint: [[cube(1, .72, .86, 0, 0, 0), W]] },
   crop: { own: spots.filter((_, i) => i !== 2).map(([x, z]) => [cone(.13, .34, x, .02, z, 6), '#6fb04a']), tint: spots.filter((_, i) => i !== 2).map(([x, z]) => [ball(.09, x, .32, z, 1, 1), W]) },
@@ -44,6 +50,8 @@ const SHAPES = {
   fountain: { own: [[rod(.92, .98, .36, 0, 0, 0, 24), '#d6cfbd'], [rod(.78, .78, .02, 0, .36, 0, 24), '#7cc9e8'], [rod(.14, .2, .8, 0, .3, 0, 12), '#d6cfbd'], [rod(.42, .12, .16, 0, 1, 0, 18), '#d6cfbd'], [rod(.34, .34, .02, 0, 1.16, 0, 18), '#9fdcf2']], tint: [] },
 };
 
+const glass = dress(new THREE.MeshStandardMaterial({color:'#a6d9e6', roughness:.25, emissive:'#ffae47'}));
+glass.onBeforeRender = () => { glass.emissiveIntensity = shared.uNight.value * 2.9; };
 const plain = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 }));
 const leafy = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { wind: .035 });
 const roads = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
@@ -64,8 +72,13 @@ export class Things {
       kinds.get(i.kind).push(i);
     }
     for (const [kind, list] of kinds) for (const part of ['own', 'tint']) if (SHAPES[kind][part].length) this.#many(kind, part, list, t);
+    const panes = [];
+    for (const i of t.items) {
+      if (i.kind === 'lamp') panes.push(stand(join([[ball(.21,0,1.85,0),W]]),i,i.base));
+    }
     const solid = [];
-    for (const i of single) solid.push(i.kind === 'bridge' ? bridge(i, t) : i.kind === 'ramp' ? ramp(i, t) : house(i, t));
+    for (const i of single) solid.push(i.kind === 'bridge' ? bridge(i, t) : i.kind === 'ramp' ? ramp(i, t) : house(i, panes));
+    if (panes.length) this.group.add(new THREE.Mesh(merge(panes), glass));
     if (solid.length) {
       const o = new THREE.Mesh(merge(solid), plain); o.castShadow = o.receiveShadow = true; this.group.add(o);
     }
@@ -79,9 +92,19 @@ export class Things {
       const r = noise(i.x, i.y), [w, h] = i.size;
       o.position.set(i.x + .5 + w / 2, i.base, i.y + .5 + h / 2);
       o.rotation.y = natural ? r * 6.28 : -(i.turn ?? 0) * Math.PI / 2;
-      o.scale.setScalar(natural ? .92 + noise(i.y, i.x) * .2 : 1); o.updateMatrix();
+      const size = natural ? .81 + noise(i.y,i.x)*.39 : 1;
+      const tree = ['tree','fruit','pine'].includes(kind);
+      o.scale.set(size, tree ? size*(.87+.36*noise(i.x+7,i.y)) : size, size);
+      o.updateMatrix();
       mesh.setMatrixAt(n, o.matrix);
-      if (part === 'tint') mesh.setColorAt(n, c.set(kind === 'pine' && (i.color ?? 'green') === 'green' ? '#3f8f56' : COLOR[i.color ?? FAMILY_TINT[kind]] ?? W).multiplyScalar(.94 + r * .12));
+      if (part === 'tint') {
+        const tone = COLOR[i.color ?? FAMILY_TINT[kind]] ?? W;
+        const palette = kind === 'pine' ? ['#306e55','#418652','#498953','#46826a'] :
+          ['#70ab40','#659d39','#87bb45','#55a65e'];
+        const green = !i.color || i.color === 'green';
+        c.set(green && ['pine','tree','bush'].includes(kind) ? palette[Math.floor(r*4)] : tone);
+        mesh.setColorAt(n,c.multiplyScalar(.9+r*.21));
+      }
     });
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
     this.group.add(mesh);
@@ -124,7 +147,7 @@ function gable(w, h, d, x, y, z) {
   const s = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, h)]);
   return new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(Math.PI / 2).translate(x, y, z);
 }
-function house(i, t) {
+function house(i, panes) {
   if (i.kind === 'generic') {
     const [w, h] = i.size;
     return join([[cube(w * .92, .45, h * .92, 0, .225, 0), COLOR[i.color] ?? '#98765a']])
@@ -138,6 +161,33 @@ function house(i, t) {
   const face = D / 2 - .3;
   p.push([cube(.86, 1.42, .1, 0, .16, face + .03), '#8b5f3c'], [ball(.05, .26, .85, face + .1, 1, 1), '#f3cf6a'], [cube(1.3, .1, .6, 0, 1.68, face + .3), dark], [cube(1.1, .1, .5, 0, .12, face + .35), '#cbb391']);
   for (const x of [-W0 / 2 + .72, W0 / 2 - .72]) p.push([cube(.8, .74, .08, x, .86, face + .01), '#ffffff'], [cube(.64, .58, .1, x, .94, face + .02), '#a9dcee'], [cube(.8, .2, .24, x, .66, face + .12), '#a87a4e'], [ball(.14, x - .2, .92, face + .14, .8, 1), COLOR.pink], [ball(.14, x + .2, .92, face + .14, .8, 1), COLOR.yellow]);
+  const windows = [];
+  for (const x of [-W0 / 2 + .72, W0 / 2 - .72]) {
+    windows.push([cube(.62,.56,.03,x,.95,face+.079),W]);
+    p.push([cube(.04,.59,.04,x,.94,face+.104),wall],[cube(.63,.04,.04,x,1.21,face+.104),wall]);
+    for (const sign of [-1,1]) p.push([cube(.13,.69,.09,x+.47*sign,.875,face+.04),dark]);
+  }
+  for (const sign of [-1,1]) {
+    const x = sign*W0/2;
+    p.push([cube(.11,tall,.13,x*.97,.14,face+.018),'#ae8057'],
+      [cube(.09,.84,.92,x,.82,-.32),'#fff8df'],[cube(.16,.06,.78,x,1.23,-.32),wall]);
+    windows.push([cube(.106,.69,.74,x,.9,-.32),W]);
+  }
+  if (!big && i.kind!=='gallery') {
+    const trim = noise(i.x,i.y)>.5 ? '#fff2d1' : '#a96b45';
+    p.push([cube(W0+.42,.13,.19,0,tall+1.77,-.3),dark],
+      [cube(.54,.16,.56,W0/2-.7,tall+1.91,-.9),'#834839']);
+    for (const sign of [-1,1]) {
+      p.push([cube(.11,1.56,.11,.58*sign,.15,face+.58),trim],
+        [cube(.85,.11,.43,sign*(W0/2-.7),.16,face+.28),'#dfae72']);
+    }
+    if (i.turn%2===0) {
+      p.push([gable(1.28,.64,1.28,0,tall+.62,face-.36),trim],
+        [cube(.98,.54,.75,0,tall+.2,face-.36),wall]);
+      windows.push([cube(.52,.35,.08,0,tall+.28,face+.026),W]);
+    }
+  }
+  panes.push(stand(join(windows),i,i.base));
   if (big) for (let k = 0; k < 8; k++) p.push([cube(W0 / 8, .12, 1, -W0 / 2 + W0 / 16 + k * W0 / 8, 2, face + .5), k % 2 ? '#fff6e4' : roof]);
   return stand(join(p), i, i.base);
 }

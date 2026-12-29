@@ -24,6 +24,7 @@
   <div id="fields"></div><p id="hint"></p>
 </section>
 <div id="right" class="panel row">
+  <a id="guide" target="_blank" rel="noopener" title="Construction sheets and ZIP" aria-label="Construction guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15M5 9l4 .5M5 13l4 .5m6-4 4-.5m-4 4.5 4-.5"/></svg><span>Build guide</span></a>
   <button id="home" title="Fit map" aria-label="Fit map"></button>
   <button id="stack" aria-expanded="false" title="Layers and load" aria-label="Layers and load"></button>
   <button id="display" aria-expanded="false" title="View settings" aria-label="View settings"></button>
@@ -36,11 +37,16 @@
 </aside>
 <aside class="panel card" id="options" hidden>
  <div class="row"><h2>View</h2><button class="close" aria-label="Close view settings">×</button></div>
+ <label>Camera<select id="cameraMode"><option value="orbit">Perspective</option><option value="ortho">Orthographic</option><option value="walk">Walk</option></select></label>
  <label>Time of day<output id="clock"></output></label>
- <input aria-label="Time of day" id="time" type="range" min="6" max="20" step=".25" value="10">
+ <input aria-label="Time of day" id="time" type="range" min="0" max="23.75" step=".25" value="10">
  <label>Tile grid<input id="grid" type="checkbox"></label>
  <label>Curved horizon<input id="curve" type="checkbox" checked></label>
 </aside>
+<div id="walker" class="panel row" hidden>
+ <button data-step="KeyW" aria-label="Walk forward">↑</button><button data-step="KeyS" aria-label="Walk backward">↓</button>
+ <span>WASD · Drag to look</span><button id="exitWalk" class="primary">Exit walk</button>
+</div>
 <div id="review" class="panel" hidden>
   <select id="choices" aria-label="Compare seeds" hidden></select>
   <div id="summary" aria-live="polite"></div>

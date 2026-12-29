@@ -3,6 +3,7 @@ import { MapControls } from '../vendor/MapControls.js';
 import { Terrain } from './terrain.js';
 import { Planet } from './scene.js';
 import { Sky } from './sky.js';
+import { Walker } from './walk.js';
 import { Studio } from './studio.js';
 import { Plan } from './plan.js';
 import { shared } from './materials.js';
@@ -14,7 +15,14 @@ const canvas = $('view3d'), plan = new Plan($('view2d'));
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { say('This browser cannot draw 3D (WebGL 2 is off). The 2D plan still works.'); }
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, .5, 1600);
+const scene = new THREE.Scene(), orbit = new THREE.PerspectiveCamera(36, 1, .5, 1600);
+const ortho = new THREE.OrthographicCamera(-1,1,1,-1,.1,1600);
+const walker = new Walker(canvas, () => mode('orbit'));
+let camera = orbit;
+const fieldOfView = 2*Math.tan(orbit.fov*Math.PI/360);
+function distance() {
+  return camera === ortho ? 160/ortho.zoom/fieldOfView : orbit.position.distanceTo(controls.target);
+}
 const controls = renderer && new MapControls(camera, canvas);
 let planet, sky, terrain, flat = !renderer, redrawShadows = true;
 
@@ -25,9 +33,51 @@ if (renderer) {
   sky = new Sky(scene); planet = new Planet(scene);
   Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 6, maxDistance: 330, maxPolarAngle: 1.5, zoomToCursor: true, screenSpacePanning: false });
   controls.listenToKeyEvents(window); controls.keyPanSpeed = 30;
+  controls.minZoom=.7; controls.maxZoom=50;
+}
+
+function mode(which) {
+  if (!renderer || !terrain) return;
+  if (flat) setView(false);
+  if (walker.active) {
+    walker.leave();
+    camera=controls.object;
+    controls.enabled=true;
+    document.body.classList.remove('walking');
+    $('walker').hidden=true;
+  }
+  if (which==='walk') {
+    if (studio.occupied || !walker.enter(terrain,controls.target,camera.position)) {
+      studio.notice('Finish your edit and center the view on open land first.');
+      $('cameraMode').value=camera===orbit?'orbit':'ortho';
+      return;
+    }
+    studio.choose('Pan');studio.closePanels();
+    document.body.classList.add('walking');
+    $('walker').hidden=false;
+    controls.enabled=false;
+    camera=walker.camera;
+  } else {
+    const dest=which==='ortho'?ortho:orbit;
+    if (dest!==camera) {
+      const view=distance();
+      const offset=camera.position.clone().sub(controls.target).normalize();
+      dest.position.copy(controls.target).addScaledVector(offset,dest===ortho?260:view);
+      if (dest===ortho) dest.zoom=160/(view*fieldOfView);
+      dest.updateProjectionMatrix();
+      controls.object=camera=dest;
+      controls.update();
+    }
+  }
+  $('cameraMode').value=which;
+  sky.dome.visible=camera!==ortho;
+  scene.background=camera===ortho?shared.uSky.value:null;
+  redrawShadows=true;
 }
 
 function home() {
+  if (walker.active) mode('orbit');
+  ortho.zoom=1; ortho.updateProjectionMatrix();
   const { W, H } = terrain, wide = Math.max(1, 1.25 / (innerWidth / innerHeight));
   plan.x = W / 2; plan.y = H / 2; plan.scale = Math.max(2, Math.min(innerWidth / (W + 6), innerHeight / (H + 6)));
   if (controls) { controls.target.set(W / 2 - 4, 1, H / 2 + 10); camera.position.set(W / 2 - 38 * wide, 122 * wide, H / 2 + 190 * wide); controls.update(); }
@@ -36,14 +86,17 @@ function home() {
 
 function setView(to2d) {
   if (!renderer) to2d = true;
+  if (walker.active) mode('orbit');
   if (to2d !== flat && terrain && renderer) {
     // Keep looking at the same place, about as closely.
-    const seen = 2 * Math.tan(camera.fov * Math.PI / 360);
-    if (to2d) { plan.x = controls.target.x; plan.y = controls.target.z; plan.scale = Math.min(60, Math.max(2, innerHeight / (camera.position.distanceTo(controls.target) * seen))); }
+    const seen = fieldOfView;
+    if (to2d) { plan.x = controls.target.x; plan.y = controls.target.z; plan.scale = Math.min(60, Math.max(2, innerHeight / (distance() * seen))); }
     else {
       const way = camera.position.clone().sub(controls.target).normalize();
       controls.target.set(plan.x, terrain.surface(plan.x, plan.y), plan.y);
-      camera.position.copy(controls.target).addScaledVector(way, Math.min(330, Math.max(6, innerHeight / plan.scale / seen)));
+      if (camera===ortho) { ortho.zoom=160*plan.scale/innerHeight;ortho.updateProjectionMatrix(); }
+      camera.position.copy(controls.target).addScaledVector(way,camera===ortho?260:Math.min(330,Math.max(6,innerHeight/plan.scale/seen)));
+      controls.update();
     }
   }
   flat = to2d;
@@ -55,7 +108,14 @@ function setView(to2d) {
 }
 
 function resize() {
-  if (renderer) { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); planet.mist.material.uniforms.uPx.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)); }
+  if (renderer) {
+    renderer.setSize(innerWidth,innerHeight,false);
+    const aspect=innerWidth/innerHeight;
+    orbit.aspect=walker.camera.aspect=aspect;
+    ortho.left=-80*aspect; ortho.right=80*aspect; ortho.top=80; ortho.bottom=-80;
+    for (const c of [orbit,walker.camera,ortho]) c.updateProjectionMatrix();
+    planet.mist.material.uniforms.uPx.value=renderer.domElement.height/fieldOfView;
+  }
   plan.draw();
 }
 
@@ -74,6 +134,7 @@ async function load(next, fresh) {
 
 function render(d) {
   turn++;
+  if (walker.active) mode('orbit');
   terrain = new Terrain(d);
   if (!flat) buildScene();
   plan.show(terrain);
@@ -98,8 +159,10 @@ let lost = false;
 
 /** The tile under a screen point in 3D: walk along the ray until it goes below the land. */
 function pick(px, py) {
-  const ray = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, .5).unproject(camera).sub(camera.position).normalize();
-  const p = camera.position.clone(), f = shared.uFocus.value, below = () => {
+  const caster = new THREE.Raycaster();
+  caster.setFromCamera({x:px/innerWidth*2-1,y:1-py/innerHeight*2},camera);
+  const ray = caster.ray.direction;
+  const p = caster.ray.origin, f = shared.uFocus.value, below = () => {
     const bend = shared.uBend.value * ((p.x - f.x) ** 2 + (p.z - f.y) ** 2);
     return p.y + bend < terrain.surface(p.x, p.z);
   };
@@ -119,16 +182,18 @@ function frame(now) {
   if (now - mark > 1000) { stats.fps = Math.round(frames * 1000 / (now - mark)); frames = 0; mark = now; }
   if (flat || !terrain) return;
   if (!calm.matches) shared.uTime.value += dt;
-  controls.update();
-  const t = controls.target, far = camera.position.distanceTo(t);
+  if (walker.active) walker.step(terrain,dt); else controls.update();
+  const t=walker.active?walker.focus:controls.target, far=walker.active?20:distance();
   t.x = Math.min(terrain.W + 10, Math.max(-10, t.x)); t.z = Math.min(terrain.H + 10, Math.max(-10, t.z));
   const floor = terrain.surface(camera.position.x, camera.position.z) + 1.2;
   if (camera.position.y < floor) camera.position.y = floor;
   shared.uFocus.value.set(t.x, t.z);
-  shared.uBend.value = $('curve').checked ? .00085 * Math.min(1, 90 / far) : 0;
+  shared.uBend.value = camera===orbit && $('curve').checked ? .00085 * Math.min(1, 90 / far) : 0;
   if (sky.follow(t, far)) redrawShadows = true;
   if (redrawShadows) { renderer.shadowMap.needsUpdate = true; redrawShadows = false; }
   for (const c of planet.chunks.values()) for (const o of c.group.children) if (o.userData.grass) o.visible = far < 170;
+  planet.mist.material.uniforms.uPx.value = renderer.domElement.height *
+    (camera===ortho ? ortho.zoom*260/160 : .5/Math.tan(camera.fov*Math.PI/360));
   renderer.render(scene, camera);
   if (studio.rect || studio.cursor || studio.drag) studio.overlay();
 }
@@ -154,7 +219,9 @@ const studio = new Studio({say, render, open:openMap, setView, project, plan,
 plan.overlay = () => studio.overlay();
 $('maps').onchange = (e) => openMap(e.target.value);
 $('to2d').onclick = () => setView(true); $('to3d').onclick = () => setView(false);
-$('to3d').disabled = !renderer;
+$('to3d').disabled = $('cameraMode').disabled = !renderer;
+$('cameraMode').onchange=e=>mode(e.target.value);
+$('exitWalk').onclick=()=>mode('orbit');
 $('home').onclick = () => { if (terrain) home(); };
 $('grid').onchange = (e) => { shared.uGrid.value = e.target.checked ? 1 : 0; plan.grid = e.target.checked; plan.draw(); };
 $('time').oninput = (e) => {
@@ -162,7 +229,7 @@ $('time').oninput = (e) => {
   $('clock').textContent = `${h | 0}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
   sky?.setHour(h); redrawShadows = true;
 };
-const point = (x, y) => { if (terrain) { const at = flat ? plan.toMap(x, y) : pick(x, y); $('where').textContent = at ? terrain.describe(at[0], at[1]) : 'Sky'; } };
+const point = (x, y) => { if (terrain && !walker.active) { const at = flat ? plan.toMap(x, y) : pick(x, y); $('where').textContent = at ? terrain.describe(at[0], at[1]) : 'Sky'; } };
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons) point(e.clientX, e.clientY); });
 const sheet = $('view2d'), held = new Map();
 sheet.addEventListener('pointerdown', (e) => { sheet.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); });
@@ -179,7 +246,7 @@ for (const k of ['pointerup', 'pointercancel']) sheet.addEventListener(k, (e) =>
 sheet.addEventListener('wheel', (e) => { e.preventDefault(); plan.zoom(Math.exp(-e.deltaY * .0016), e.clientX, e.clientY); }, { passive: false });
 addEventListener('resize', resize);
 
-window.terra = { camera, controls, get terrain() { return terrain; }, pick, plan, setView };
+window.terra = { get camera() {return camera;}, controls, get terrain() { return terrain; }, pick, plan, setView };
 $('time').oninput({ target: $('time') });
 resize();
 if (query.get('view') === '2d' || !renderer) setView(true);
@@ -187,6 +254,20 @@ try {
   const names = await listMaps(), asked = query.get('map');
   if (!names.length) say('Choose + to create your first island.');
   else await openMap(names.includes(asked) ? asked : names[0]);
+  if (terrain) {
+    const view=(query.get('focus') ?? '').split(',').map(Number);
+    if (view.length===3 && view.every(Number.isFinite) && terrain.inside(view[0],view[1])) {
+      const [x,z,d]=view;
+      if (flat) {
+        plan.x=x;plan.y=z;plan.scale=THREE.MathUtils.clamp(innerHeight/(d*fieldOfView),2,60);plan.draw();
+      } else {
+        controls.target.set(x,terrain.surface(x,z)+1,z);
+        camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(-.22,.59,.78).normalize(),THREE.MathUtils.clamp(d,6,330));
+        controls.update();
+      }
+    }
+    if (['ortho','walk'].includes(query.get('view'))) mode(query.get('view'));
+  }
 } catch (e) { say(e.message); }
 requestAnimationFrame(frame);
 setTimeout(watch, 1000);

@@ -49,6 +49,8 @@ TOOLS = [
     tool("terra_undo", "Take back the last change, or bring it back with redo.", {"map": NAME, "redo": {"type": "boolean", "default": False}}, ["map"]),
     tool("terra_import", "Import a PetitMaker v3 JSON document into a new map. Existing maps are never overwritten.",
          {"map": NAME, "document": {"type": "object"}}, ["map", "document"]),
+    tool("terra_package", "Save a construction ZIP with printable plans, parts, placements and PetitMaker data.",
+         {"map": NAME}, ["map"]),
     tool("terra_export", "Write a file that PetitMaker (petitmaker.cc) can import. Returns its path.", {"map": NAME}, ["map"]),
 ]
 
@@ -102,6 +104,9 @@ def call(name, a):
     if name == "terra_undo":
         p.step(not a.get("redo", False))
         return words(summary(p))
+    if name == "terra_package":
+        from . import construction
+        return words(str(construction.write(p)))
     return words(str(store.to_petitmaker(p.world)))
 
 

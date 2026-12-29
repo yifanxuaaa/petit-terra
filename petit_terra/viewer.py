@@ -99,6 +99,16 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         path = unquote(url.path)
         try:
+            if path.startswith(("/guide/", "/package/")):
+                from . import construction
+                _, route, name = path.split("/", 2)
+                project = store.Project.open(name)
+                expected = parse_qs(url.query).get("revision", [None])[0]
+                if expected and expected != project.revision:
+                    return self.reply(409, b"Map changed. Reopen the guide from the editor.", "text/plain")
+                if route == "guide":
+                    return self.reply(200, construction.guide(construction.plan(project)), "text/html; charset=utf-8")
+                return self.reply(200, construction.package(project), "application/zip", name+"-construction.zip")
             if path == "/api/catalog":
                 return self.data([dict(id=cid, category=k.category, size=[k.w, k.h], load=k.load,
                                        rotate=k.rotate, half="halfStep" in k.traits)
@@ -121,8 +131,10 @@ class Handler(BaseHTTPRequestHandler):
     def data(self, value, status=200):
         self.reply(status, json.dumps(value).encode(), "application/json")
 
-    def reply(self, status, body=b"", kind=None):
+    def reply(self, status, body=b"", kind=None, download=None):
         self.send_response(status)
+        if download:
+            self.send_header("Content-Disposition", f'attachment; filename="{download}"')
         if kind:
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))

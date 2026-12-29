@@ -108,6 +108,7 @@ export class Studio {
       this.choose('Pan');
     }
     this.raw = data;
+    $('guide').href = '/guide/'+encodeURIComponent(data.name)+'?revision='+data.revision;
     this.pending = this.preview = null;
     this.draw();
   }
@@ -115,7 +116,7 @@ export class Studio {
   buttons() {
     const blocked = this.occupied;
     $('review').hidden = !this.pending;
-    for (const id of ['maps','create','locks','tools','fields']) $(id).inert = blocked;
+    for (const id of ['maps','create','locks','tools','fields','guide']) $(id).inert = blocked;
     for (const id of ['apply','variant','cancel','choices']) $(id).disabled = !!this.busy;
     $('undo').disabled = blocked || !this.raw?.undo;
     $('redo').disabled = blocked || !this.raw?.redo;

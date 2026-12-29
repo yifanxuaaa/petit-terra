@@ -3,7 +3,7 @@
 import { DIP, PAD, SAND_TOP } from './terrain.js';
 import { Mesh, mix, rgb } from './mesh.js';
 
-const R = .44, ARC = 5;
+const R = .46, ARC = 7;
 export const GREENS = ['#a9dc62', '#96d256', '#83c74b', '#71bb43', '#61ae3c', '#53a037', '#479233', '#3d8430', '#35772c', '#2e6b29'].map(rgb);
 const SOIL = [rgb('#cfa26c'), rgb('#bd8f5d')], DEEP = rgb('#8f6b4a'), ROCK = rgb('#8d8672'), SAND = rgb('#f3dba0'), BEDS = rgb('#c8b98a');
 // Corner: its place in the tile and the two sides that meet there.
@@ -28,10 +28,15 @@ function wall(m, path, top, foot, green) {
       from = top - d;
     }
     const soil = [];
+    const swell = .04*Math.sin(x*4.2+z*3.7)+.07;
     const tone = (y) => { const band = SOIL[Math.abs(Math.floor(y + .001)) % 2]; return green ? mix(DEEP, band, Math.min(1, .35 + (y - foot) * .7)) : ROCK; };
     soil.push(at(0, from + (green ? .04 : 0), 0, green ? DEEP : ROCK));
-    if (green && tall > .6) soil.push(at(0, from - .16, 0, tone(from - .16)));
-    for (let y = Math.ceil(top - .5) - (Number.isInteger(top) ? 1 : 0) || 0; y > foot + .02; y--) if (y < top - .49) soil.push(at(0, y, 0, tone(y)), at(0, y, 0, tone(y - .01)));
+    if (green && tall > .6) soil.push(at(swell*.4, from-.12, .25, tone(from-.12)));
+    for (let y = Math.ceil(top - .5) - (Number.isInteger(top) ? 1 : 0) || 0; y > foot + .02; y--) if (y < top - .49) {
+      const lip = swell*(.72+.26*Math.cos(7*y+x+z));
+      soil.push(at(lip,y+.13,.23,tone(y)), at(lip*.8,y,-.3,tone(y)), at(0,Math.max(foot,y-.07),.27,tone(y-.01)));
+    }
+    if (green && tall > .85) soil.push(at(.065,foot+.12,.36,mix(DEEP,SOIL[0],.65)));
     soil.push(at(0, foot, 0, green ? mix(DEEP, SOIL[0], .3) : ROCK));
     rows.push([col, soil]);
   }

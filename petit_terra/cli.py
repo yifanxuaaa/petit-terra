@@ -79,6 +79,7 @@ def main(argv=None):
         (["--turn"], {"type": int, "default": 0, "help": "0-3, quarter turns"}), (["-o", "--out"], {}))
     cmd("undo", "take back the last change", M)
     cmd("redo", "bring back an undone change", M)
+    cmd("package", "save printable construction sheets, shopping list and PetitMaker files in a zip", M)
     cmd("export", "write a file PetitMaker can import", M)
     cmd("import", "read a PetitMaker v3 JSON map", M, (["file"], {}))
     cmd("view", "open the 2D and 3D viewer in a browser", (["map"], {"nargs": "?"}), (["--port"], {"type": int, "default": 8420}),
@@ -144,6 +145,9 @@ def main(argv=None):
             elif a.cmd in ("undo", "redo"):
                 p.step(a.cmd == "undo")
                 print(summary(p))
+            elif a.cmd == "package":
+                from . import construction
+                print(construction.write(p))
             elif a.cmd == "export":
                 print(store.to_petitmaker(w))
         return 0
