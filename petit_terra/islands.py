@@ -110,7 +110,14 @@ def town(w, op, pen):
     shapes.op_cascade(w, dict(at=[60,33], top=5, width=3, tread=3, pool=13), pen)
     shapes.op_water(w, dict(circle=[60,27,5], layer=5), pen)
     shapes.op_water(w, dict(rect=[59,31,3,2], layer=5), pen)
-    shapes.op_water(w, dict(rect=[59,49,3,36], layer=1), pen)
+    # Leave a straight throat at the bridge and dry walks beside the cottages.
+    for left, top, width, length in (
+        (59,49,3,2), (58,51,4,2), (58,53,3,2), (58,55,4,2),
+        (59,57,3,6), (59,63,4,2), (60,65,3,3), (59,68,4,2),
+        (59,70,3,2), (58,72,4,2), (58,74,3,3), (58,77,4,2),
+        (59,79,3,2), (59,81,4,4),
+    ):
+        shapes.op_water(w, dict(rect=[left,top,width,length], layer=1), pen)
     shapes.op_water(w, dict(ellipse=[60,87,6,5], layer=1), pen)
     w.settle()
     w.hold_up()
@@ -132,13 +139,56 @@ def town(w, op, pen):
         x,y = plan.door(item)
         targets = [(i%w.width,i//w.width) for i,r in enumerate(w.road) if r]
         link((x,y), min(targets, key=lambda p: abs(x-p[0])+abs(y-p[1])))
-    for y in (58,61):
-        for x in (56,63):
-            if not w.road[y*w.width+x]:
-                placer.add("lamp",x,y)
+    # Grow paving only from an existing street. Never tile under a building or crossing.
+    solids, spans = plan.footprint(w)
+    def pave(x, y, material):
+        index = y*w.width+x
+        if ((x,y) in solids or (x,y) in spans or w.road[index]
+                or not things.road_fits(w,x,y)):
+            return
+        if any(w.road[index+step] for step in (-1,1,-w.width,w.width)):
+            w.road[index] = things.ROADS[material]
+            pen.changed.add((x,y))
+
+    for x in range(44,86):
+        for y in (58,60):
+            pave(x,y,"stone")
+    for y in (57,56):
+        for x in range(45,81):
+            if 56 < x < 64:
+                continue
+            pave(x,y,"brick" if x%4 else "stone")
+    for x in (56,63):
+        for y in range(61,82 if layout=="riverside" else 70):
+            pave(x,y,"dirt" if layout=="country" else "stone")
+
+    def dress(kind,x,y,turn=0,**options):
+        site = dict(kind=kind, x=x, y=y, turn=turn)
+        if any(w.road[b*w.width+a] for a,b in things.tiles(*things.body(site))):
+            return
+        if not placer.add(kind,x,y,turn,**options):
+            pen.changed.add((x,y))
+
+    for x in (44,49,55,64,72,79,85):
+        for y in (57,61):
+            dress("lamp",x,y)
+    for x in (46,51,66,70,75,81):
+        dress("bench",x,61,2)
+        for u in (x-1,x+2):
+            dress("flower",u,61,color="yellow")
+    for x,y in LOTS[layout]:
+        for side,front in ((1,x),(-1,x+8)):
+            for j in (0,3):
+                dress("flower",front,y+j,color=rng.choice(("white","pink","yellow")))
+                dress("fence",front+side,y+j,1)
+            dress("lamp",front+2*side,y+3)
+            for u in range(1,5):
+                dress("hedge" if layout=="hamlets" else "fence",front-side*u,y-1)
+            dress("bush",front-side*2,y+4)
+            dress("flower",front-side*3,y+4,color="purple")
     for x,y in ((46,55),(56,54),(64,54),(72,55),(79,55),(55,63),(64,63),(53,47),(68,47)):
         if not w.road[y*w.width+x]:
-            placer.add("tree",x,y,color="pink")
+            dress("tree",x,y,color="pink")
     for y in (97,98,100,101):
         for x in range(78,84):
             place("crop",x,y)

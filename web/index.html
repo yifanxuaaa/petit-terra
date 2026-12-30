@@ -21,13 +21,14 @@
 <nav class="panel" id="tools" aria-label="Editing tools"></nav>
 <section class="panel card" id="settings" hidden>
   <div class="row"><h2 id="title"></h2><button id="fold" aria-expanded="true" aria-label="Toggle tool settings">−</button><button class="close" aria-label="Close tool">×</button></div>
-  <div id="fields"></div><p id="hint"></p>
+  <div id="fields"></div><p id="hint"></p><output id="fit" hidden></output>
 </section>
 <div id="right" class="panel row">
   <button id="progress" aria-label="Game requirements" title="Game requirements" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6l2 2 4-5m3 3h9M3 15l2 2 4-5m3 3h9"/></svg><span id="total">0 / 8</span></button>
   <a id="guide" target="_blank" rel="noopener" title="Construction sheets and ZIP" aria-label="Construction guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15M5 9l4 .5M5 13l4 .5m6-4 4-.5m-4 4.5 4-.5"/></svg><span>Build guide</span></a>
   <button id="home" title="Fit map" aria-label="Fit map"></button>
   <button id="stack" aria-expanded="false" title="Layers and load" aria-label="Layers and load"></button>
+  <button id="photo" title="Photo mode (P)" aria-label="Photo mode"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h4l2-3h6l2 3h4v13H3Z" stroke-linejoin="round"/><circle cx="12" cy="13" r="4"/></svg></button>
   <button id="display" aria-expanded="false" title="View settings" aria-label="View settings"></button>
 </div>
 <dialog id="newIsland">
@@ -68,12 +69,16 @@
  <label>Camera<select id="cameraMode"><option value="orbit">Perspective</option><option value="ortho">Orthographic</option><option value="walk">Walk</option></select></label>
  <label>Season<select id="season"><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
  <label title="Screen-space contact shadows, color and bloom">Lighting effects<input id="effects" type="checkbox" checked></label>
+ <label>Ambient particles<input id="ambience" type="checkbox" checked></label>
  <label title="Soft focus in perspective when panning with the grid off">Miniature focus<input id="miniature" type="checkbox" checked></label>
  <label>Time of day<output id="clock"></output></label>
  <input aria-label="Time of day" id="time" type="range" min="0" max="23.75" step=".25" value="10">
  <label>Tile grid · G<input id="grid" type="checkbox"></label>
  <label>Curved horizon<input id="curve" type="checkbox" checked></label>
 </aside>
+<div id="photoBar" class="panel row" hidden>
+ <button id="savePhoto" class="primary">Save PNG</button><button id="exitPhoto">Exit photo · Esc</button>
+</div>
 <div id="walker" class="panel row" hidden>
  <button data-step="KeyW" aria-label="Walk forward">↑</button><button data-step="KeyS" aria-label="Walk backward">↓</button>
  <span>WASD · Drag to look</span><button id="exitWalk" class="primary">Exit walk</button>
@@ -83,6 +88,10 @@
   <div id="summary" aria-live="polite"></div>
   <div class="row"><button id="cancel">Discard</button><button id="variant">Next seed</button><button id="apply" class="primary">Apply</button></div>
 </div>
+<section class="panel" id="inventory" hidden aria-label="Object shelf">
+  <div id="categories" role="group" aria-label="Object groups"></div>
+  <div id="strip"></div>
+</section>
 <footer class="panel row"><span id="where">Drag to pan · Scroll to zoom</span><span id="state"></span></footer>
 <p id="note" role="status" hidden></p>
 <script type="module" src="js/main.js"></script>

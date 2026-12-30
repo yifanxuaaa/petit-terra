@@ -19,6 +19,16 @@ for(let i=3;i<14;i++) levels[3*size+i]=2;
 const items=['tree','fruit','pine','bush','hedge','flower','tree'].map((kind,j)=>({
   kind, x:2+j*3, y:10, base:0, turn:0, size:[1,1], color:j===6?'pink':undefined
 }));
+const {catalogGeometry}=await import('../web/js/things.js');
+for(const model of ['tree','pine','flower','bench','lamp','home','house','gallery','shop','generic','bridge','ramp']) {
+  const geo=catalogGeometry({model,size:[4,5],id:'building-peach-cabin'});
+  assert.ok(geo.attributes.position.count>0);
+  for(const a of Object.values(geo.attributes)) assert.ok(a.array.every(Number.isFinite));
+  geo.dispose();
+}
+for(let turn=0;turn<4;turn++) {
+  items.push({kind:'house',catalogId:'building-pine-cabin',base:0,turn,x:turn*5,y:16,size:turn%2?[5,4]:[4,5]});
+}
 const input={width:size,height:size,items,landmarks:[],chunkOrigin:[-15,-23],
   zones:'2'.repeat(count),kind:levels.map(v=>+!!v).join(''),level:levels.join(''),road:'0'.repeat(count)};
 const saved=JSON.stringify(input);
@@ -60,7 +70,10 @@ assert.ok(!trees.petals.visible);
 trees.detail(28,true);
 assert.equal(crown.geometry,near);
 assert.ok(!trees.petals.visible);
+assert.ok(!trees.air.visible);
 trees.detail(28,false);
+assert.ok(trees.air.visible);
+assert.ok(planet.tex.uShore.value.image.data.some(v=>v>0));
 assert.ok(trees.petals.visible);
 sky.setHour(11);
 sky.follow(scene.position,20,true);

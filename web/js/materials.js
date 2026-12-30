@@ -50,7 +50,7 @@ export function dress(mat, { ground = false, wind = 0, occlude = true, upright =
       .replace('#include <project_vertex>', BEND.replace('WIND', wind ? `float lift = max(0., position.y) * ${wind.toFixed(3)};
         float breeze = uTime*1.6+dot(vW.xz,vec2(.64,.27));
         bent.xz += lift*vec2(sin(breeze)+.32*sin(2.27*breeze),.65*cos(breeze*.82));` : ''));
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uHeights, uContact; uniform vec2 uSize, uOrigin; uniform float uGrid, uNight, uSnap, uOffset, uSeason; varying vec3 vW;\n${NOISE}${OCCLUSION}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uHeights, uContact; uniform vec2 uSize, uOrigin; uniform float uTime, uGrid, uNight, uSnap, uOffset, uSeason; varying vec3 vW;\n${NOISE}${OCCLUSION}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         ${ground || upright ? `
         // Only living grass is recolored. Sand, stems, rock and soil keep their hues.
@@ -72,6 +72,8 @@ export function dress(mat, { ground = false, wind = 0, occlude = true, upright =
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.63,.425,.206),.44*verge*turf);
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.9,.72,.38),.62*turf*smoothstep(.08,.74,shade.a+.16*(fine-.5)));
         diffuseColor.rgb *= 1.-.44*shade.r;
+        float cloud=vnoise(.039*vW.xz+uTime*vec2(.013,.007));
+        diffuseColor.rgb *= 1.-.13*(1.-uNight)*smoothstep(.52,.84,cloud);
         diffuseColor.rgb += vec3(1.7,.68,.1)*uNight*shade.g;
         // Irregular pale seams in exposed earth, continuous across tile boundaries.
         float strata = fract(vW.y + broad*.34 + .06*fine);
@@ -107,7 +109,8 @@ void main(){
   #include <fog_vertex>
 }`;
 const WATER_HEAD = /* glsl */`
-uniform float uTime; uniform vec3 uSun, uSunColor, uSky; uniform vec2 uSize; uniform sampler2D uEdge, uSand;
+uniform float uTime; uniform vec3 uSun, uSunColor, uSky; uniform vec2 uSize; uniform sampler2D uEdge, uSand, uShore;
+uniform bool uReflect;
 varying vec3 vW, vN, vC; varying vec2 vU;
 #include <common>
 #include <packing>
@@ -147,6 +150,22 @@ const BODY = {
   float wob = edge + (vnoise(vW.xz * 3. + t * .5) - .5) * .12;
   float foam = smoothstep(.17, .1, wob) * .75 + smoothstep(.03, 0., abs(wob - .3 - .03 * sin(t * 1.2))) * .3;
   c = litWater(c + glint, n, getShadowMask(), .8);
+  vec4 impact=texture2D(uShore,vW.xz/uSize);
+  float wake=impact.a<.001 ? impact.b : 0.;
+  foam+=wake*(.28+.54*pow(.5+.5*cos(21.*wake+t*4.8+2.*n.x),5.));
+  if(uReflect) {
+    vec3 eye=isOrthographic ? vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])
+                             : normalize(cameraPosition-vW);
+    vec3 ray=reflect(-eye,n);
+    for(int j=1;j<=9;j++) {
+      vec3 q=vW+ray*(float(j)*.68);
+      vec4 hit=texture2D(uShore,q.xz/uSize);
+      if(hit.a*17.-1.>q.y) {
+        c=mix(c,hit.rgb*(uSky*.5+uSunColor*.47),.52-.026*float(j));
+        break;
+      }
+    }
+  }
   c = mix(c, uSunColor * .72 + uSky * .3, clamp(foam, 0., 1.));
   gl_FragColor = vec4(c, mix(.72, .93, smoothstep(0., .8, edge)) + foam * .1);`,
   fall: /* glsl */`void main(){

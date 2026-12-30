@@ -17,6 +17,28 @@ class IslandTests(unittest.TestCase):
         self.addCleanup(maps.stop)
         self.w = store.island()
 
+    def test_object_probe_is_read_only(self):
+        d = viewer.edit(dict(action="create", map="check", planet="island"))
+        request = dict(action="probe", map="check", revision=d["revision"],
+                       placement=dict(op="place", item="bench", at=[45,45], turn=1))
+        result = viewer.edit(request)
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["footprint"], (45,45,1,2))
+        self.assertLess(result["load"], result["limit"])
+        self.assertEqual(viewer.payload("check"), d)
+        applied = viewer.edit(dict(request, action="apply", ops=[request["placement"]]))
+        with self.assertRaises(TerraError):
+            viewer.edit(request)
+        request["revision"] = applied["revision"]
+        saved = viewer.payload("check")
+        self.assertFalse(viewer.edit(request)["valid"])
+        self.assertEqual(viewer.payload("check"), saved)
+        locked = viewer.edit(dict(request, action="lock", layers=[1]))
+        request["revision"] = locked["revision"]
+        request["placement"]["at"] = [50,45]
+        with self.assertRaises(TerraError):
+            viewer.edit(request)
+
     def test_milestones(self):
         for n, expected in [(1,6), (16,6), (17,7), (23,7), (24,8), (27,8), (28,9), (30,9), (31,10), (40,10)]:
             self.assertEqual(islands.capacity(n), expected)
@@ -106,6 +128,9 @@ class IslandTests(unittest.TestCase):
                     self.assertTrue(all(a["requirements"]["checks"].values()))
                     self.assertTrue(all(a["requirements"]["approaches"].values()))
                     self.assertEqual(a["advice"]["plots"],24)
+                    self.assertTrue({"bench","lamp","flower","fence"} <= {i["kind"] for i in w.items})
+                    self.assertTrue(all(w.road[y*w.width+50] for y in (58,59,60)))
+                    self.assertNotEqual(w.kind[66*w.width+62],w.kind[75*w.width+62])
                     self.assertEqual(len(w.falls()),6)
                     self.assertTrue(all(things.size(i)==(5,4) for i in w.items if i["kind"]=="house"))
                     with self.assertRaises(TerraError):
