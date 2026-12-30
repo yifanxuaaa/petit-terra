@@ -1,6 +1,6 @@
 # Petit Terra agent handoff
 
-The next proposed task is **visual phase 4, buildings and furniture**. The planning engine and visual phases 1–3 are in place. Start from the latest merged main. Check the current request before taking on later phases.
+Visual phases 1–6 are in place on this branch. Check the current request before starting new work.
 
 ## Reproduce the review scene
 
@@ -34,11 +34,11 @@ Without the templates, use `./terra new brook --planet island`, `./terra build b
 | 3D models and lighting | [things.js](web/js/things.js), [landmarks.js](web/js/landmarks.js), [scene.js](web/js/scene.js), [sky.js](web/js/sky.js), [lens.js](web/js/lens.js) |
 | Terrain and seasonal vegetation | [land.js](web/js/land.js), [materials.js](web/js/materials.js), [flora.js](web/js/flora.js) |
 
-## Next visual work
+## Visual phases 4–6
 
-1. **Phase 4** — Start with one original cottage and one shop facade on Hexia. Use the current procedural models as fallbacks. Give the player house, neighbor variants, gallery, shop and landmarks distinct silhouettes. Add modular roofs, windows, porches and trim within each footprint. For any new GLB assets, document origin and license, match the bundled Three.js version and test local loading. Keep model placement consistent with the renderer's `stand` transform and the server's `door` calculation.
-2. **Phase 5** — Extend the existing water shaders, spray and wind with reflections, ripples and ambient motion. Respect reduced motion and keep an inexpensive rendering path.
-3. **Phase 6** — Improve streets, gardens and neighborhood composition, then the catalog and placement UI. Run actual decorations through the placement and load checks. Purely visual scenery must stay out of saves and shopping lists.
+- [architecture.js](web/js/architecture.js) builds the modular facades and supplies rotated chimney positions. All models are original procedural geometry. [inventory.js](web/js/inventory.js) renders shelf thumbnails on demand. Remaining generic objects can gain more models in the furniture helper.
+- [ambience.js](web/js/ambience.js) batches smoke and insects. The shoreline texture in scene.js approximates nearby reflections and waterfall rings. It encodes a single height per texel, so reflected silhouettes are approximate. Lighting effects disables the reflection pass when switched off.
+- The town generator creates new streets, winding banks and gardens. Existing saves retain their layouts. The object probe runs a single placement through a dry project edit, including locks. The click preview and Apply still perform complete validation. Press P to enter photo mode and Escape to leave.
 
 ## Invariants and open questions
 
@@ -58,4 +58,4 @@ node --experimental-default-type=module tests/brush.mjs
 node --experimental-default-type=module tests/visuals.mjs
 ```
 
-The visual milestone passed 68 Python tests with both templates installed, plus the brush and scene checks on Node 22.16.0. Template tests can skip when the data is missing. The scene checks run without a GPU, so also inspect the live WebGL view for shader errors, rendering artifacts and frame pacing.
+The visual milestone passed 69 Python tests with both templates installed, plus the brush and scene checks on Node 22.16.0. Template tests can skip when the data is missing. The scene checks run without a GPU, so also inspect the live WebGL view for shader errors, rendering artifacts and frame pacing.

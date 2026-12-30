@@ -177,6 +177,21 @@ function pick(px, py) {
 }
 
 const stats = window.terraStats = { build: 0, areas: 0, fps: 0 };
+let saveFrame=false;
+function savePhoto(source) {
+  source.toBlob(blob=>{
+    if(!blob) return studio.notice('Image capture failed.');
+    const a=document.createElement('a');
+    a.download=terrain.name+'.png';
+    a.href=URL.createObjectURL(blob);
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  });
+}
+$('savePhoto').onclick=()=>{
+  if(flat) savePhoto($('view2d'));
+  else saveFrame=true;
+};
 let last = 0, frames = 0, mark = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -192,7 +207,10 @@ function frame(now) {
   shared.uFocus.value.set(t.x, t.z);
   shared.uBend.value = camera===orbit && $('curve').checked ? .00085 * Math.min(1, 90 / far) : 0;
   if (sky.follow(t, far, camera===ortho)) redrawShadows = true;
-  if (planet.things.detail(far,calm.matches)) redrawShadows = true;
+  const ambient=$('ambience').checked && !calm.matches;
+  planet.tex.uReflect.value=$('effects').checked && far<110;
+  planet.mist.visible=ambient && far<135 && planet.mist.geometry.attributes.position.count>0;
+  if (planet.things.detail(far,!ambient)) redrawShadows = true;
   if (redrawShadows) { renderer.shadowMap.needsUpdate = true; redrawShadows = false; }
   for (const c of planet.chunks.values()) for (const o of c.group.children) if (o.userData.grass) o.visible = far < 170;
   planet.mist.material.uniforms.uPx.value = renderer.domElement.height *
@@ -200,6 +218,7 @@ function frame(now) {
   const focus = camera===orbit && studio.tool==='Pan' && !$('grid').checked && !studio.pending;
   if ($('effects').checked) lens.render(renderer,scene,camera,far,focus && $('miniature').checked);
   else renderer.render(scene,camera);
+  if(saveFrame) { saveFrame=false; savePhoto(canvas); }
   if (studio.rect || studio.cursor || studio.drag) studio.overlay();
 }
 

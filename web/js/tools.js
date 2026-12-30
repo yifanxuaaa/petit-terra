@@ -1,4 +1,5 @@
 import { layouts, stages, $ } from './island.js';
+import { shelf } from './inventory.js';
 export { $ };
 
 const paths = {
@@ -39,6 +40,7 @@ const guides = {
 // Build the settings for a single tool. Options from maps and local storage are text only.
 export function configure(s) {
   const tool = s.tool, area = $('fields'), hints = $('hint');
+  $('inventory').hidden=tool!=='Objects' || !!s.pending;
   area.replaceChildren();
   s.syncGrid();
   $('settings').hidden = tool === 'Pan';
@@ -108,6 +110,7 @@ export function configure(s) {
   } else if (tool === 'Objects') {
     const search = field('search','',Object.assign(document.createElement('input'),{placeholder:'Search catalog',type:'search'}));
     const box = select('item','',[]), turn = rotation();
+    const cards=shelf(search,box);
     const half = field('half','Half-tile snap',Object.assign(document.createElement('input'),{type:'checkbox'}));
     const stage = select('stage','Home',stages);
     const span = select('span','Gap',[[0,'Auto'],3,4,5,6]);
@@ -125,6 +128,7 @@ export function configure(s) {
     };
     half.onchange = turn.onchange = stage.onchange = span.onchange = update;
     box.onchange = () => {
+      cards.select();
       const item = s.item = s.catalog.find(i => i.id === box.value);
       turn.disabled = !item?.rotate || ['bridge','ramp'].includes(item.category);
       half.disabled = !item?.half;
@@ -135,8 +139,9 @@ export function configure(s) {
     };
     search.oninput = () => {
       const names = {'building-myhouse':'player house home','facility-shop':'Glenn’s Goods shop','facility-pavilion':'museum Omni-Gallery Ecohouse'};
-      const list = s.catalog.filter(i => i.category !== 'road' &&
-        [i.id,i.category,names[i.id],i.id.endsWith('-cabin')?'neighbor house':''].join(' ').toLowerCase().includes(search.value.toLowerCase()));
+      const list = cards.filter(s.catalog.filter(i => i.category !== 'road' &&
+        [i.id,i.category,names[i.id],i.id.endsWith('-cabin')?'neighbor house':''].join(' ').toLowerCase().includes(search.value.toLowerCase())));
+      cards.fill(list);
       box.replaceChildren(...list.map(i => new Option(i.id,i.id)));
       if (list.some(i => i.id === s.item?.id)) box.value = s.item.id;
       box.onchange();

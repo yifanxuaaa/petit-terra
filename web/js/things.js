@@ -1,6 +1,8 @@
 // Roads and objects in 3D, built from plain shapes of our own. Plants are drawn as instances, so
 // thousands of them cost only a few draw calls.
 import * as THREE from 'three';
+import { ambience } from './ambience.js';
+import { cottage } from './architecture.js';
 import { Mesh, mix, noise, rgb } from './mesh.js';
 import { plants, tint, fallingPetals, distantCrown } from './flora.js';
 import { dress, shared } from './materials.js';
@@ -9,6 +11,11 @@ export const COLOR = { green: '#6cbb4c', pink: '#f59fc0', red: '#e2534d', orange
 export const ROAD = [null, '#e6b578', '#c98263', '#a9adac', '#9b6e49'];
 const ROOF = { ...COLOR, green: '#6fa45a', white: '#dfe3ea', brown: '#8a6750', yellow: '#e8b94c' };
 const FAMILY_TINT = { tree: 'green', fruit: 'red', pine: 'green', flower: 'pink', bush: 'green', hedge: 'green', crop: 'green' };
+
+function petalColor(id) {
+  const suffix=id?.split('-').at(-1);
+  return COLOR[suffix] ?? ({cyan:'#70d7df',violet:'#bc87d8'})[suffix] ?? COLOR.pink;
+}
 
 /** Join coloured shapes into one geometry. */
 function join(parts) {
@@ -43,8 +50,18 @@ const SHAPES = {
   })) },
   crop: { own: spots.filter((_, i) => i !== 2).map(([x, z]) => [cone(.13, .34, x, .02, z, 6), '#6fb04a']), tint: spots.filter((_, i) => i !== 2).map(([x, z]) => [ball(.09, x, .32, z, 1, 1), W]) },
   fence: { own: [[cube(.12, .62, .12, -.34, 0, 0), '#c79c68'], [cube(.12, .62, .12, .34, 0, 0), '#c79c68'], [cube(1, .1, .07, 0, .2, 0), '#d9b17c'], [cube(1, .1, .07, 0, .42, 0), '#d9b17c']], tint: [] },
-  lamp: { own: [[rod(.05, .09, 1.7, 0, 0, 0), '#6b5a4a'], [ball(.2, 0, 1.85, 0), '#ffeeb8']], tint: [] },
-  bench: { own: [[cube(1.7, .1, .5, 0, .34, 0), '#c0905a'], [cube(1.7, .4, .08, 0, .5, -.24), '#c0905a'], [cube(.1, .36, .44, -.7, 0, 0), '#7a5a3c'], [cube(.1, .36, .44, .7, 0, 0), '#7a5a3c']], tint: [] },
+  lamp: {own: [
+    [rod(.05,.09,1.7,0,0,0),'#455657'], [rod(.12,.18,.26,0,0,0),'#394646'],
+    [rod(.23,.11,.17,0,1.5,0),'#455657'], [cone(.32,.29,0,2.04,0,8),'#456460'],
+    [ball(.073,0,2.34,0,1,1),'#e4ae41'],
+    ...[-.19,.19].map(x=>[rod(.021,.022,.44,x,1.63,0),'#455657'])
+  ],tint:[]},
+  bench: {own:[
+    ...[-1,0,1].map(j=>[cube(1.86,.09,.153,0,.39,j*.18),'#c88648']),
+    ...[.61,.79].map(y=>[cube(1.86,.14,.07,0,y,-.24),'#d69752']),
+    ...[-.74,.74].flatMap(x=>[[cube(.09,.91,.09,x,0,-.21),'#405655'],
+      [cube(.09,.65,.09,x,0,.21),'#405655'],[cube(.12,.07,.52,x,.64,0),'#405655']])
+  ],tint:[]},
   fountain: { own: [[rod(.92, .98, .36, 0, 0, 0, 24), '#d6cfbd'], [rod(.78, .78, .02, 0, .36, 0, 24), '#7cc9e8'], [rod(.14, .2, .8, 0, .3, 0, 12), '#d6cfbd'], [rod(.42, .12, .16, 0, 1, 0, 18), '#d6cfbd'], [rod(.34, .34, .02, 0, 1.16, 0, 18), '#9fdcf2']], tint: [] },
 };
 
@@ -59,6 +76,7 @@ export class Things {
   constructor(root) { this.group = new THREE.Group(); root.add(this.group); }
 
   season(index) {
+    if(this.air) this.air.visible = !this.distant && !this.calm;
     if(this.petals) this.petals.visible = index===0 && !this.distant && !this.calm;
     if(this.blossoms) this.blossoms.visible = index===0 && !this.distant;
     for(const mesh of this.group.children) {
@@ -92,6 +110,8 @@ export class Things {
     this.group.clear();
     this.petals=this.blossoms=null;
     this.distant=undefined;
+    this.air=ambience(t.items);
+    if(this.air) this.group.add(this.air);
     const road = buildRoads(t);
     if (road.i.length) { const o = new THREE.Mesh(road.geometry(), roads); o.receiveShadow = true; this.group.add(o); }
     const kinds = new Map(), single = [];
@@ -136,7 +156,7 @@ export class Things {
       o.updateMatrix();
       mesh.setMatrixAt(n, o.matrix);
       if (part === 'tint' && !plants[kind]) {
-        c.set(COLOR[i.color ?? FAMILY_TINT[kind]] ?? W);
+        c.set(COLOR[i.color] ?? (kind==='flower' ? petalColor(i.catalogId) : COLOR[FAMILY_TINT[kind]]) ?? W);
         mesh.setColorAt(n,c.multiplyScalar(.9+r*.21));
       }
     });
@@ -193,54 +213,63 @@ function merge(list) {
 }
 const stand = (geo, i, y) => geo.rotateY(-(i.turn ?? 0) * Math.PI / 2).translate(i.x + .5 + i.size[0] / 2, y, i.y + .5 + i.size[1] / 2);
 
-/** A pitched roof: `w` across, `d` deep, ridge along x. */
-function gable(w, h, d, x, y, z) {
-  const s = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, h)]);
-  return new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(Math.PI / 2).translate(x, y, z);
+// Decor without a bespoke model uses its family silhouette or a footprint block.
+function furniture(i) {
+  const [w,d]=i.turn%2 ? [...i.size].reverse() : i.size;
+  const id=i.catalogId, parts=[], wood='#bc8152', cream='#ffdaa1', accent='#569f97';
+  const box=(color,...args)=>parts.push([cube(...args),color]);
+  if(/chair|sofa|bench|loveseat|stool|desk|table$/.test(id)) {
+    const table=/desk|table$/.test(id), h=table ? .74 : .39;
+    for(const s of [-1,1]) for(const t of [-1,1])
+      box(wood,.1,h,.1,s*w*.35,0,t*d*.31);
+    box(wood,w*.93,.13,d*.87,0,h,0);
+    if(!table) {
+      box(cream,w*.87,.13,d*.71,0,h+.13,.04);
+      if(!id.endsWith('stool')) box(accent,w*.92,.63,.14,0,h+.12,-d*.39);
+    }
+  } else if(/fence|railing|barrier/.test(id)) {
+    for(const s of [-1,1]) box(wood,.15,.84,.14,s*w*.39,0,0);
+    for(const y of [.24,.58]) box(cream,w,.12,.1,0,y,0);
+  } else if(/lamp|lantern/.test(id)) {
+    parts.push([rod(.06,.12,1.39,0,0,0),wood],[ball(.25,0,1.56,0,1,1),'#ffd269'],
+      [cone(.31,.31,0,1.76,0),accent]);
+  } else if(/rug|mat$/.test(id)) {
+    box(cream,w,.035,d,0,0,0);
+    box(accent,w*.89,.02,d*.87,0,.035,0);
+  } else if(/gems|gemstones/.test(id)) {
+    for(const s of [-1,0,1]) parts.push([ball(.22*w,.26*w*s,.25,0,s?1:1.7,0),COLOR[id.split('-')[2]]??accent]);
+  } else box(COLOR[i.color]??wood,w*.92,.45,d*.92,0,0,0);
+  return stand(join(parts),i,i.base);
 }
+
+export function catalogGeometry(item) {
+  const kind=item.model, shape=SHAPES[kind];
+  if(shape) {
+    const color=new THREE.Color(plants[kind] ? tint(kind,{},.5,0) :
+      kind==='flower' ? petalColor(item.id) : COLOR[FAMILY_TINT[kind]]??W);
+    const tinted=shape.tint.map(([geo,c])=> {
+      if(c) return [geo,'#'+new THREE.Color(c).multiply(color).getHexString()];
+      const g=geo.clone(), cols=g.attributes.color;
+      for(let j=0;j<cols.count;j++) cols.setXYZ(j,cols.getX(j)*color.r,cols.getY(j)*color.g,cols.getZ(j)*color.b);
+      return [g,null];
+    });
+    if(kind==='lamp') tinted.push([ball(.21,0,1.85,0),'#ffc26d']);
+    return join([...shape.own,...tinted]);
+  }
+  const i={kind,catalogId:item.id,size:item.size,x:0,y:0,base:0,turn:0};
+  if(kind==='bridge') return bridge(i);
+  if(kind==='ramp') return ramp(i);
+  const panes=[], body=house(i,panes);
+  for(const pane of panes) {
+    const c=pane.attributes.color;
+    for(let j=0;j<c.count;j++) c.setXYZ(j,.24,.64,.83);
+  }
+  return merge([body,...panes]);
+}
+
 function house(i, panes) {
-  if (i.kind === 'generic') {
-    const [w, h] = i.size;
-    return join([[cube(w * .92, .45, h * .92, 0, .225, 0), COLOR[i.color] ?? '#98765a']])
-      .translate(i.x + .5 + w / 2, i.base, i.y + .5 + h / 2);
-  }
-  const turned = (i.turn ?? 0) % 2, w = turned ? i.size[1] : i.size[0], d = turned ? i.size[0] : i.size[1], big = i.kind === 'shop', roof = ROOF[i.color ?? 'orange'], dark = '#' + new THREE.Color(roof).multiplyScalar(.8).getHexString();
-  const W0 = w - .8, D = d - 1.5, tall = big ? 2.6 : 2, wall = big ? '#f3dfb8' : '#f7ecd3', p = [];
-  p.push([cube(w - .3, .16, d - .3, 0, 0, 0), '#d8c39a'], [cube(W0, tall, D, 0, .14, -.3), wall], [cube(W0 + .06, .3, D + .06, 0, .14, -.3), '#b99b78']);
-  if (i.kind === 'gallery') p.push([ball(Math.min(W0, D) / 2 + .1, 0, tall, -.3, .8, 3), roof], [ball(.22, 0, tall + Math.min(W0, D) * .42 + .1, -.3), '#ffeeb8']);
-  else p.push([gable(W0 + .6, big ? 2.2 : 1.7, D + .8, 0, tall + .1, -.3), roof], [cube(W0 + .7, .12, .16, 0, tall + .04, D / 2 + .1), dark], [cube(W0 + .7, .12, .16, 0, tall + .04, -D / 2 - .7), dark], [cube(.42, 1.3, .42, W0 / 2 - .7, tall + .7, -.9), '#b98a72']);
-  const face = D / 2 - .3;
-  p.push([cube(.86, 1.42, .1, 0, .16, face + .03), '#8b5f3c'], [ball(.05, .26, .85, face + .1, 1, 1), '#f3cf6a'], [cube(1.3, .1, .6, 0, 1.68, face + .3), dark], [cube(1.1, .1, .5, 0, .12, face + .35), '#cbb391']);
-  for (const x of [-W0 / 2 + .72, W0 / 2 - .72]) p.push([cube(.8, .74, .08, x, .86, face + .01), '#ffffff'], [cube(.64, .58, .1, x, .94, face + .02), '#a9dcee'], [cube(.8, .2, .24, x, .66, face + .12), '#a87a4e'], [ball(.14, x - .2, .92, face + .14, .8, 1), COLOR.pink], [ball(.14, x + .2, .92, face + .14, .8, 1), COLOR.yellow]);
-  const windows = [];
-  for (const x of [-W0 / 2 + .72, W0 / 2 - .72]) {
-    windows.push([cube(.62,.56,.03,x,.95,face+.079),W]);
-    p.push([cube(.04,.59,.04,x,.94,face+.104),wall],[cube(.63,.04,.04,x,1.21,face+.104),wall]);
-    for (const sign of [-1,1]) p.push([cube(.13,.69,.09,x+.47*sign,.875,face+.04),dark]);
-  }
-  for (const sign of [-1,1]) {
-    const x = sign*W0/2;
-    p.push([cube(.11,tall,.13,x*.97,.14,face+.018),'#ae8057'],
-      [cube(.09,.84,.92,x,.82,-.32),'#fff8df'],[cube(.16,.06,.78,x,1.23,-.32),wall]);
-    windows.push([cube(.106,.69,.74,x,.9,-.32),W]);
-  }
-  if (!big && i.kind!=='gallery') {
-    const trim = noise(i.x,i.y)>.5 ? '#fff2d1' : '#a96b45';
-    p.push([cube(W0+.42,.13,.19,0,tall+1.77,-.3),dark],
-      [cube(.54,.16,.56,W0/2-.7,tall+1.91,-.9),'#834839']);
-    for (const sign of [-1,1]) {
-      p.push([cube(.11,1.56,.11,.58*sign,.15,face+.58),trim],
-        [cube(.85,.11,.43,sign*(W0/2-.7),.16,face+.28),'#dfae72']);
-    }
-    if (i.turn%2===0) {
-      p.push([gable(1.28,.64,1.28,0,tall+.62,face-.36),trim],
-        [cube(.98,.54,.75,0,tall+.2,face-.36),wall]);
-      windows.push([cube(.52,.35,.08,0,tall+.28,face+.026),W]);
-    }
-  }
-  panes.push(stand(join(windows),i,i.base));
-  if (big) for (let k = 0; k < 8; k++) p.push([cube(W0 / 8, .12, 1, -W0 / 2 + W0 / 16 + k * W0 / 8, 2, face + .5), k % 2 ? '#fff6e4' : roof]);
-  return stand(join(p), i, i.base);
+  if (i.kind === 'generic') return furniture(i);
+  return cottage(i,panes,{join,stand,cube,ball,rod,roof:ROOF[i.color] ?? ROOF.orange});
 }
 function bridge(i, t) {
   const turned = (i.turn ?? 0) % 2, w = turned ? i.size[1] : i.size[0], long = turned ? i.size[0] : i.size[1], n = Math.round(long / .3), p = [];

@@ -5,7 +5,7 @@ import { GREENS, buildBeach, buildLand, buildWater } from './land.js';
 import { Mesh, noise } from './mesh.js';
 import { LOW, TALL, dress, field, shared, waterMaterial } from './materials.js';
 import { landmark } from './landmarks.js';
-import { Things } from './things.js';
+import { Things, COLOR } from './things.js';
 
 // Bake footprint shadows and warm pools of light in map coordinates once per edit.
 function contactMap(t) {
@@ -39,12 +39,47 @@ function contactMap(t) {
   return tex;
 }
 
+// RGB stores the silhouette colour, A stores the highest reflecting surface.
+// Empty texels can use blue for distance from the nearest waterfall impact.
+export function shoreline(t,chunks) {
+  const w=t.W*4,h=t.H*4,pixels=new Uint8Array(w*h*4);
+  function stamp(x,z,a,b,top,color) {
+    const c=new THREE.Color(color);
+    for(let y=Math.max(0,Math.floor((z-b)*4));y<Math.min(h,(z+b)*4);y++)
+      for(let u=Math.max(0,Math.floor((x-a)*4));u<Math.min(w,(x+a)*4);u++) {
+        const r=((u+.5-4*x)/(4*a))**2+((y+.5-4*z)/(4*b))**2;
+        if(r>=1) continue;
+        const k=4*(y*w+u);
+        if(top==null) {
+          if(!pixels[k+3]) pixels[k+2]=Math.max(pixels[k+2],255*(1-Math.sqrt(r)));
+        } else {
+          const height=Math.min(255,(top+1-1.1*r)*15);
+          if(height>pixels[k+3]) pixels.set([255*c.r,255*c.g,255*c.b,height],k);
+        }
+      }
+  }
+  for(const i of t.items) {
+    const tree=['tree','pine','fruit'].includes(i.kind);
+    if(!tree && !['shop','gallery','house','home','bridge','lamp'].includes(i.kind)) continue;
+    const [a,b]=i.size;
+    const color=tree ? (i.color==='pink'?'#ef98ae':'#367c55') :
+      i.kind==='bridge'?'#915f42':i.kind==='lamp'?'#ffdb79':COLOR[i.color]??'#ce8158';
+    const height=i.kind==='bridge'?1.4:i.kind==='lamp'?2.3:tree?3.4:4.2;
+    stamp(i.x+.5+a/2,i.y+.5+b/2,tree?1.42:a*.6,tree?1.42:b*.6,i.base+height,color);
+  }
+  for(const chunk of chunks.values()) for(const [x,,z] of chunk.splashes) stamp(x,z,2,2,null,0);
+  const tex=new THREE.DataTexture(pixels,w,h);
+  tex.magFilter=tex.minFilter=THREE.LinearFilter;
+  tex.needsUpdate=true;
+  return tex;
+}
+
 export class Planet {
   constructor(scene) {
     this.root = new THREE.Group();
     scene.add(this.root);
     this.ground = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { ground: true });
-    this.tex = { uEdge: { value: null }, uSand: { value: null } };
+    this.tex = { uShore: {value:null}, uReflect: {value:false}, uEdge: { value: null }, uSand: { value: null } };
     this.pool = waterMaterial('pool', this.tex); this.fall = waterMaterial('fall', this.tex); this.seaMat = waterMaterial('sea', this.tex);
     this.blade = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), { wind: .3, upright: true });
     this.chunks = new Map();
@@ -85,6 +120,7 @@ export class Planet {
     this.fixed.clear();
     for (const m of t.landmarks) this.fixed.add(landmark(m, t));
     this.things.show(t);
+    this.#texture(this.tex.uShore,shoreline(t,this.chunks));
     this.#splash();
     return built;
   }

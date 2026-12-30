@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import catalog, editor, planning, shapes, store, things
-from .world import TerraError
+from .world import CHUNK_LOAD, TerraError
 
 WEB = store.ROOT / "web"
 mimetypes.add_type("text/javascript", ".js")
@@ -41,6 +41,26 @@ def edit(data):
     project = store.Project.open(name)
     if data.get("revision") != project.revision:
         raise TerraError("This map changed. Reload the current map before editing.")
+    if action == "probe":
+        # Use the same placement and lock checks as a click, without a full scene response.
+        op = data.get("placement")
+        if (not isinstance(op, dict) or op.get("op") != "place"
+                or not isinstance(op.get("at"), list) or len(op["at"]) != 2
+                or not all(type(v) in (int, float) for v in op["at"])):
+            raise TerraError("Choose a single object and position.")
+
+        def probe(w):
+            pen = shapes.Pen(w)
+            shapes.op_place(w, op, pen)
+            if pen.reasons:
+                return dict(valid=False, reason=next(iter(pen.reasons)))
+            item = w.items[-1]
+            touched = things.loads(w, [item])
+            loads = things.loads(w)
+            return dict(valid=True, footprint=things.body(item),
+                        load=round(max(loads[a] for a in touched), 2), limit=CHUNK_LOAD)
+
+        return project.edit(probe, dry_run=True)
     if action == "capture":
         return editor.capture(project.world, data.get("rect"))
     if action == "lock":
@@ -111,7 +131,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, construction.guide(construction.plan(project)), "text/html; charset=utf-8")
                 return self.reply(200, construction.package(project), "application/zip", name+"-construction.zip")
             if path == "/api/catalog":
-                return self.data([dict(id=cid, category=k.category, size=[k.w, 4 if k.category == "bridge" else k.h], load=k.load,
+                return self.data([dict(id=cid, category=k.category, model=things.model(dict(kind=cid)),
+                                       size=[k.w, 4 if k.category == "bridge" else k.h], load=k.load,
                                        rotate=k.rotate, half="halfStep" in k.traits)
                                   for cid, k in catalog.CATALOG.items() if cid != "path-farmland-crop"])
             if path == "/api/maps":

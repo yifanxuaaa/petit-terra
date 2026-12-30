@@ -110,6 +110,10 @@ Open **View settings** to choose Perspective, Orthographic or Walk. Orthographic
 
 **Lighting effects** enables contact shadows, bloom and color grading. Switch it off for lighter rendering. **Miniature focus** softens the foreground and background when using Pan in perspective. The editor keeps a sharp view during tool use, grid display, previews, walking, orthographic viewing and at whole-island scale. A link can include `season=autumn`, `hour=16.5`, `effects=off` or `focusBlur=off`.
 
+Press **P** to frame a photo with the tools and grid hidden. **Save PNG** captures the canvas. Press **P** or **Escape** to return. **Ambient particles** controls petals, spray, chimney smoke, butterflies and fireflies. Near the river, **Lighting effects** also enables approximate reflections of buildings, trees and crossings.
+
+Open **Objects** to browse the shelf by category or search within the selected group. Scroll the cards horizontally. A green footprint shows a valid placement and its estimated regional load. Red explains the obstruction. Click to see the full preview and choose **Apply** to save it. The shelf uses the same procedural geometry as the island. Some objects share family models or use simplified footprint blocks.
+
 Use the time slider for daylight, sunset and illuminated windows after dark. The renderer respects reduced-motion settings. A link can select a camera with `view=ortho`, `view=walk` or `view=2d` and optionally focus on `focus=x,y,distance`.
 
 ## Construction guide

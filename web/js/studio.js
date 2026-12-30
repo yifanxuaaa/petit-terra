@@ -37,6 +37,8 @@ export class Studio {
     $('ceiling').onchange = () => this.draw();
     $('heat').onchange = () => { if ($('heat').checked) view.setView(true); this.overlay(); };
     newIsland(this);
+    $('photo').onclick=()=>this.photograph(true);
+    $('exitPhoto').onclick=()=>this.photograph(false);
     for (const id of ['undo','redo']) $(id).onclick = () => this.request(id);
     $('cancel').onclick = () => this.discard();
     $('apply').onclick = () => this.request('apply', {ops:this.pending});
@@ -52,6 +54,12 @@ export class Studio {
     for (const c of [$('view2d'), $('view3d')]) this.bind(c);
     addEventListener('keydown', e => {
       if ($('newIsland').open) return;
+      const photoKey=e.code==='KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat;
+      if(this.photo) {
+        if(photoKey || e.key==='Escape') this.photograph(false);
+        return;
+      }
+      if(photoKey && !e.target.matches('input,select,textarea')) return this.photograph(true);
       if (e.key === 'Escape') {
         if (this.drag) this.resetPointer();
         else if (this.pending) this.discard();
@@ -74,6 +82,19 @@ export class Studio {
     this.view.say(message);
     clearTimeout(this.timeout);
     this.timeout = setTimeout(() => this.view.say(''), 5000);
+  }
+
+  photograph(on) {
+    if(on) {
+      if(!this.raw || this.occupied) return this.notice('Finish your edit before taking a photo.');
+      this.restoreGrid=$('grid').checked;
+      this.choose('Pan');
+      this.closePanels();
+    }
+    this.photo=on;
+    document.body.classList.toggle('photo',on);
+    $('photoBar').hidden=!on;
+    if($('grid').checked!==(!on && this.restoreGrid)) $('grid').click();
   }
 
   closePanels() {
@@ -118,6 +139,8 @@ export class Studio {
   buttons() {
     const blocked = this.occupied;
     $('review').hidden = !this.pending;
+    $('inventory').hidden=this.tool!=='Objects' || !!this.pending;
+    $('inventory').inert=blocked;
     for (const id of ['maps','create','locks','tools','fields','guide','profile']) $(id).inert = blocked;
     for (const id of ['apply','variant','cancel','choices']) $(id).disabled = !!this.busy;
     $('undo').disabled = blocked || !this.raw?.undo;
@@ -323,10 +346,7 @@ export class Studio {
     if (tool === 'Select') op = {op:'stamp', at, blueprint:this.library[this.index].data, turn:+$('turn').value};
     else if (tool === 'Objects') {
       if (!this.item) return;
-      op = {op:'place', item:this.item.id, at};
-      if (this.item.id === 'building-myhouse') op.stage = $('stage').value;
-      if (this.item.category === 'bridge' && +$('span').value) op.span = +$('span').value;
-      if (!$('turn').disabled) op.turn = +$('turn').value;
+      op=this.placement(at);
     } else {
       if ($('shape').value === 'corner') {
         op = {op:'corner',at,corner:this.corner,target:tool==='Road'?'road':'land'};
@@ -341,6 +361,56 @@ export class Studio {
     this.request(preview || !brush.includes(tool) ? 'preview' : 'apply', {ops:[op]});
   }
 
+  placement(at) {
+    const op={op:'place',item:this.item.id,at};
+    if(this.item.id==='building-myhouse') op.stage=$('stage').value;
+    if(this.item.category==='bridge' && +$('span').value) op.span=+$('span').value;
+    if(!$('turn').disabled) op.turn=+$('turn').value;
+    return op;
+  }
+
+  // Pointer moves never start an edit. Only the latest settled tile may update the hint.
+  probe(at) {
+    const body=at ? JSON.stringify({map:this.raw.name,revision:this.raw.revision,
+      action:'probe',placement:this.placement(at)}) : null;
+    if(this.probeKey===body) return;
+    this.probeKey=body;
+    this.fit=null;
+    clearTimeout(this.timer);
+    this.check?.abort();
+    const hint=$('fit');
+    hint.hidden=!at;
+    if(!at) return;
+    hint.textContent='Checking site…';
+    hint.className='';
+    const controller=this.check=new AbortController();
+    this.timer=setTimeout(async()=>{
+      let data;
+      try {
+        const r=await fetch('/api/edit',{method:'POST',body,signal:controller.signal,
+          headers:{'Content-Type':'application/json','X-Petit-Terra':'studio'}});
+        data=await r.json();
+      } catch {
+        if(controller.signal.aborted) return;
+        hint.textContent='Site check unavailable';
+        return;
+      }
+      if(controller.signal.aborted || body!==this.probeKey) return;
+      this.fit=data;
+      hint.className=data.valid?'valid':'blocked';
+      hint.textContent=data.valid ? 'Fits · Regional load '+data.load.toLocaleString()+' / '+data.limit.toLocaleString()
+        : data.error || data.reason;
+      if(data.valid) {
+        const meter=document.createElement('meter');
+        meter.max=data.limit;
+        meter.value=data.load;
+        meter.setAttribute('aria-label','Regional load after placement');
+        hint.append(meter);
+      }
+      this.overlay();
+    },115);
+  }
+
   overlay() {
     const {project, plan} = this.view, t = plan.t, c = $('ink'), g = c.getContext('2d');
     if (!t) return;
@@ -350,6 +420,8 @@ export class Studio {
     }
     g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,innerWidth,innerHeight);
     if ($('heat').checked && !plan.canvas.hidden) heatmap(g,plan);
+    const checking=this.tool==='Objects' && this.item && !this.pending && +$('ceiling').value===this.raw.maxLayer;
+    this.probe(checking ? this.cursor : null);
     if (this.pending) return;
     g.fillStyle = this.tool === 'Erase' ? '#ee724ba6' : '#ffe27775';
     g.strokeStyle = '#154c48'; g.lineWidth = 1.6;
@@ -371,7 +443,19 @@ export class Studio {
       for (const i of cells) box(i%t.W+d, Math.floor(i/t.W)+d, 1, 1, cells.size <= 9);
     } else if (this.tool === 'Objects' || this.pasting) {
       const size = this.pasting ? this.library[this.index].data.size : this.itemSize;
-      if (size) box(x+d,y+d,...(+$('turn').value%2 && !$('turn').disabled ? [...size].reverse() : size));
+      if(!size) return;
+      if(this.fit) {
+        g.fillStyle=this.fit.valid?'#50edac82':'#ff685d9a';
+        g.strokeStyle=this.fit.valid?'#00734a':'#a22322';
+      }
+      const [u,v,a,b]=this.fit?.footprint ?? [x,y,...(+$('turn').value%2 && !$('turn').disabled ? [...size].reverse() : size)];
+      box(u+d,v+d,a,b);
+      if(this.tool==='Objects') {
+        g.fillStyle='transparent';
+        g.strokeStyle='#ffffff88';
+        g.lineWidth=.9;
+        for(let j=0;j<a;j++) for(let k=0;k<b;k++) box(u+d+j,v+d+k,Math.min(1,a-j),Math.min(1,b-k));
+      }
     } else if (this.tool === 'Create' && ['route','river'].includes(this.generator)) {
       g.beginPath();
       for (const p of [points[0],points.at(-1)]) g.lineTo(...project(p[0]+d+.5,p[1]+d+.5));
